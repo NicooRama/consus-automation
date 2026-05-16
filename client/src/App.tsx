@@ -27,14 +27,14 @@ function App() {
                     <ToastContainer {...(toastContainerConfig as any)} />
                     <ConsusGlobalStyles />
                     <ConsusFormGlobalStyles />
-                    <ErrorBoundary
-                        FallbackComponent={ErrorPage}
-                        onReset={() => {
-                            // reset the state of your app so the error doesn't happen again
-                        }}
-                    >
+                    {/*<ErrorBoundary*/}
+                    {/*    FallbackComponent={ErrorPage}*/}
+                    {/*    onReset={() => {*/}
+                    {/*        // reset the state of your app so the error doesn't happen again*/}
+                    {/*    }}*/}
+                    {/*>*/}
                         <Routes />
-                    </ErrorBoundary>
+                    {/*</ErrorBoundary>*/}
                 </SidebarProvider>
             </QueryClientProvider>
         </ThemeProvider>
