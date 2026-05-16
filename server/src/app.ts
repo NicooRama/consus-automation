@@ -1,0 +1,52 @@
+import express, { Request, Response } from 'express';
+import compression from "compression";
+import bodyParser from "body-parser";
+import cors from "cors";
+import * as path from "path";
+import { connectToMongo } from "./core/mongo";
+import { config } from "./core/config";
+import { logger } from "./core/logger";
+import { logId, Result, createErrorHandlerMiddleware, uncaughtExceptionHandler } from "@consus/node-core";
+import { createConsusAutomationApiErrorHandler } from "./core/error.middleware";
+import { healthRouter } from "./health/health.router";
+import {velcRouter} from "./velc/velc.router";
+
+const app = express();
+connectToMongo();
+
+const baseUrl = '/consus-automation';
+const apiBaseUrl = `${baseUrl}/api`;
+
+app.use(logId);
+app.use(cors({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
+app.use(compression());
+app.use(bodyParser.urlencoded({ extended: false }));
+app.use(bodyParser.json({ limit: '50mb' }));
+
+app.use(`${apiBaseUrl}/health`, healthRouter);
+app.use(`${apiBaseUrl}/velc`, velcRouter);
+
+app.use(express.static(path.join(__dirname, '../../client/build')));
+app.use(baseUrl, express.static(path.join(__dirname, '../../client/build')));
+
+app.get(`**`, (_req: Request, res: Response) => {
+    res.sendFile(path.join(__dirname, '../../client/build/index.html'));
+});
+
+app.use(createErrorHandlerMiddleware(logger));
+app.use(createConsusAutomationApiErrorHandler(logger));
+uncaughtExceptionHandler(logger);
+
+if (!process.env.VERCEL) {
+    app.listen(config.port, () => {
+        logger.info(`App listening in port: ${config.port}`, {
+            action: 'SERVER_START',
+            result: Result.SUCCESS,
+            params: {
+                mode: process.env.NODE_ENV || 'development',
+            }
+        });
+    });
+}
+
+export default app;

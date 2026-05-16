@@ -1,0 +1,25 @@
+{
+  "name": "consus-automation",
+  "version": "1.0.0",
+  "description": "Consus Automation",
+  "main": "server/dist/app.js",
+  "scripts": {
+    "start": "node server/dist/app.js",
+    "build": "cd ./server/dist && npm install --legacy-peer-deps",
+    "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
+    "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
+    "deploy:vercel": "git add . && git commit -m \"fast deploy\" && git push origin master",
+    "fast-deploy:vercel": "npm run build:vercel && npm run deploy:vercel",
+    "deploy:local": "git pull origin master --no-ff && npm run install && npm run build:all && cp ./server/.env.production ./server/dist/.env && pm2 restart consus-automation",
+    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../",
+    "docker:up": "docker compose --env-file .env.production up -d",
+    "deploy:docker": "docker compose --env-file .env.production build --no-cache && npm run docker:up",
+    "deploy:docker:cached": "docker compose --env-file .env.production build && npm run docker:up",
+    "prepare": "husky"
+  },
+  "author": "Consus",
+  "license": "ISC",
+  "devDependencies": {
+    "husky": "^9.1.7"
+  }
+}

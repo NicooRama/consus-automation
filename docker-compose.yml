@@ -1,0 +1,24 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        GITHUB_TOKEN: ${GITHUB_TOKEN}
+        BRANCH: ${BRANCH:-master}
+        VITE_AUTHENTICATION_API: https://authapi.vercel.app
+    container_name: consus-automation-app
+    restart: unless-stopped
+    ports:
+      - "9635:8080"
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:alpine
+    container_name: consus-automation-redis
+    restart: unless-stopped
