@@ -19,8 +19,16 @@ services:
       - ./server/logs:/app/server/logs
     depends_on:
       - redis
+    networks:
+      - consus-network
 
   redis:
     image: redis:alpine
     container_name: consus-automation-redis
     restart: unless-stopped
+    networks:
+      - consus-network
+
+networks:
+  consus-network:
+    external: true
