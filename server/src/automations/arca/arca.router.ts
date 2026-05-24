@@ -18,6 +18,6 @@ arcaRouter.post('/billing', validateBody(arcaBillingSchema), async (req: UserReq
     }
     const user = automationParams.user as ArcaUser;
     delete automationParams.user;
-    const result = await createArcaBilling({...automationParams, ...params, submit: false}, user);
+    const result = await createArcaBilling({...automationParams, ...params}, user);
     res.json(result);
 });
