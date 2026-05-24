@@ -12,7 +12,7 @@ import {
     createAutomationInfoSchema,
     updateAutomationInfoSchema,
 } from './automationsInfo.validations';
-import { addUserIdToQuery, addUserToBody } from 'user/user.middleware';
+import { addUserIdToQuery, addUserToBody } from '../user/user.middleware';
 
 export const automationsInfoRouter = Router();
 
