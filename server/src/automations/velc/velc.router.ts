@@ -2,7 +2,7 @@ import {Router} from 'express';
 import {validateBody} from '@consus/node-core';
 import {velcRequestSchema} from "./velc.validations";
 import {createVelcRequest} from "./velc.actions";
-import {validateTokenOrApiKey} from "../auth/auth.middleware";
+import {validateTokenOrApiKey} from "../../auth/auth.middleware";
 
 export const velcRouter = Router();
 

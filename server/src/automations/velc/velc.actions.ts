@@ -1,11 +1,11 @@
 import {chromium, Browser, BrowserContext, Page, Locator} from 'playwright';
 import * as path from 'path';
 import * as fs from 'fs/promises';
-import {logger} from '../core/logger';
+import {logger} from '../../core/logger';
 import {Result} from "@consus/node-core";
 import {CreateVelcRequestParams, CreateVelcRequestResult, ReceiveType, SendType} from "./velc.interfaces";
 
-const LOGS_DIR = path.resolve(__dirname, '../../logs');
+const LOGS_DIR = path.resolve(__dirname, '../../../logs');
 
 const methodTypeToImageNameMap: Record<SendType, string> = {
     payo_usd: "Iconos-WEB-calcu_PAYO-USD.png",

@@ -9,7 +9,9 @@ import { logger } from "./core/logger";
 import { logId, Result, createErrorHandlerMiddleware, uncaughtExceptionHandler } from "@consus/node-core";
 import { createConsusAutomationApiErrorHandler } from "./core/error.middleware";
 import { healthRouter } from "./health/health.router";
-import {velcRouter} from "./velc/velc.router";
+import {velcRouter} from "./automations/velc/velc.router";
+import {arcaRouter} from "./automations/arca/arca.router";
+import {automationsInfoRouter} from "./automationsInfo/automationsInfo.router";
 
 const app = express();
 connectToMongo();
@@ -25,6 +27,8 @@ app.use(bodyParser.json({ limit: '50mb' }));
 
 app.use(`${apiBaseUrl}/health`, healthRouter);
 app.use(`${apiBaseUrl}/velc`, velcRouter);
+app.use(`${apiBaseUrl}/arca`, arcaRouter);
+app.use(`${apiBaseUrl}/automations-info`, automationsInfoRouter);
 
 app.use(express.static(path.join(__dirname, '../../client/build')));
 app.use(baseUrl, express.static(path.join(__dirname, '../../client/build')));
