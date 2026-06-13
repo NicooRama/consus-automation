@@ -11,8 +11,8 @@ describe('createArcaBilling', () => {
         };
 
         const result = await createArcaBilling(params, {
-            cuil: '',
-            password: '',
+            cuil: '20381760171',
+            password: '46125089Aabcc$',
         });
 
         expect(result).toEqual({

@@ -1,4 +1,4 @@
-import { createPlaywrightHelper } from "../../core/playwright.helpers";
+import { createPlaywrightHelper, PlaywrightHelper } from "../../core/playwright.helpers";
 import { ArcaUser, CreateArcaBillingParams, CreateArcaBillingResponseParams } from "./arca.interfaces";
 import {logger} from '../../core/logger';
 
@@ -10,40 +10,63 @@ const continueAction = async (page: any) => {
     await page.getByRole('button', { name: /Continuar/ }).click();
 }
 
+export const queryArcaBilling = async (user: ArcaUser) => {
+    info('Querying ARCA billing')
+    const helper = await createPlaywrightHelper();
+
+    const {
+        browser,
+        activePage,
+        context,
+        fillById,
+        wait,
+        setActivePage,
+        selectOptionInBrowser,
+    } = helper;
+
+    try {
+        
+    } catch (e) {
+        logger.error('Error querying ARCA billing', {action: 'ARCA_BILLING', error: e})
+        return {
+            success: false,
+            message: e.message
+        }
+    } finally {
+        await activePage?.close();
+        await context?.close();
+        await browser?.close();
+    }
+}
+
 export const createArcaBilling = async (
     params: CreateArcaBillingParams,
     user: ArcaUser
 ): Promise<CreateArcaBillingResponseParams> => {
     const logParams = {...params};
     info('Creating ARCA billing', logParams)
+    const helper = await createPlaywrightHelper();
+
     const {
         browser,
         activePage,
         context,
-        goTo,
         fillById,
-        clickById,
         wait,
         setActivePage,
         selectOptionInBrowser,
-    } = await createPlaywrightHelper();
+    } = helper;
 
     try {
-        await goTo('https://auth.afip.gob.ar/contribuyente_/login.xhtml');
-        await fillById('F1:username', user.cuil);
-        await clickById('F1:btnSiguiente');
-        await fillById('F1:password', user.password);
-        await clickById('F1:btnIngresar');
-
-        const pagePromise = context.waitForEvent('page');
-        await activePage.locator('h3').getByText('Comprobantes en línea').click();
-
+        const pagePromise = await navigateToSection(helper, 'Comprobantes en línea', user);
         const newPage = await pagePromise;
         await newPage.waitForLoadState('domcontentloaded');
+
         setActivePage(newPage);
 
         await newPage.locator('input.btn_empresa').click();
         await newPage.locator('.ui-button-text', { hasText: 'Generar Comprobantes' }).click();
+        
         await newPage.waitForURL('https://fe.afip.gob.ar/rcel/jsp/buscarPtosVtas.do');
         await newPage.selectOption('#puntodeventa', '1');
         await selectOptionInBrowser('universocomprobante', '1');
@@ -89,3 +112,16 @@ export const createArcaBilling = async (
         await browser?.close();
     }
 };
+
+async function navigateToSection(helper: PlaywrightHelper, section: string, user: ArcaUser) {
+    await helper.goTo('https://auth.afip.gob.ar/contribuyente_/login.xhtml');
+    await helper.fillById('F1:username', user.cuil);
+    await helper.clickById('F1:btnSiguiente');
+    await helper.fillById('F1:password', user.password);
+    await helper.clickById('F1:btnIngresar');
+
+    const pagePromise = helper.context.waitForEvent('page');
+    await helper.activePage.locator('h3').getByText(section).click();
+    return pagePromise;
+}
+
