@@ -17,7 +17,7 @@ export const createPlaywrightHelper = async (): Promise<PlaywrightHelper> => {
     let browser: Browser | undefined;
     let context: BrowserContext | undefined;
     let page: Page | undefined = undefined;
-    
+
     browser = await chromium.launch({ headless: true });
     context = await browser.newContext();
     page = await context.newPage();

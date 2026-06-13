@@ -1,5 +1,10 @@
 import { createPlaywrightHelper, PlaywrightHelper } from "../../core/playwright.helpers";
-import { ArcaUser, CreateArcaBillingParams, CreateArcaBillingResponseParams } from "./arca.interfaces";
+import {
+    ArcaUser,
+    CreateArcaBillingParams,
+    CreateArcaBillingResponseParams,
+    QueryArcaBillingResponseParams
+} from "./arca.interfaces";
 import {logger} from '../../core/logger';
 
 const info = (message: string, params: any = {}) => {
@@ -10,7 +15,11 @@ const continueAction = async (page: any) => {
     await page.getByRole('button', { name: /Continuar/ }).click();
 }
 
-export const queryArcaBilling = async (user: ArcaUser) => {
+/**
+ * Returns the amount of the year billing
+ * @param user
+ */
+export const queryArcaBilling = async (user: ArcaUser): Promise<QueryArcaBillingResponseParams> => {
     info('Querying ARCA billing')
     const helper = await createPlaywrightHelper();
 
@@ -21,17 +30,45 @@ export const queryArcaBilling = async (user: ArcaUser) => {
         fillById,
         wait,
         setActivePage,
-        selectOptionInBrowser,
     } = helper;
 
     try {
-        
-    } catch (e) {
-        logger.error('Error querying ARCA billing', {action: 'ARCA_BILLING', error: e})
+        const pagePromise = await navigateToSection(helper, 'Comprobantes en línea', user);
+        const newPage = await pagePromise;
+        await newPage.waitForLoadState('domcontentloaded');
+
+        setActivePage(newPage);
+
+        await newPage.locator('input.btn_empresa').click();
+        await newPage.locator('.ui-button-text', { hasText: 'Consultas' }).click();
+
+        await newPage.waitForURL('https://fe.afip.gob.ar/rcel/jsp/filtrarComprobantesGenerados.do');
+
+        await fillById('fed', `01/01/${new Date().getFullYear()}`);
+        await wait(500);
+
+        await newPage.locator('input[value="Buscar"]').click();
+
+        const cells = await newPage
+            .locator('td[title="Importe Total: Pesos Argentinos"]')
+            .allTextContents();
+
+        const amount = cells.reduce((sum, text) => {
+            const parsed = parseFloat(
+                text.replace(/[^\d,.-]/g, '').replace(/\./g, '').replace(',', '.')
+            );
+            return sum + (isNaN(parsed) ? 0 : parsed);
+        }, 0);
+
+        info('ARCA billing queried successfully', { amount })
         return {
-            success: false,
-            message: e.message
-        }
+            amount
+        };
+    } catch (error) {
+        logger.error('Error queryng ARCA billing', {action: 'ARCA_BILLING_QUERY', error})
+        return {
+            amount: 0
+        };
     } finally {
         await activePage?.close();
         await context?.close();
@@ -66,7 +103,7 @@ export const createArcaBilling = async (
 
         await newPage.locator('input.btn_empresa').click();
         await newPage.locator('.ui-button-text', { hasText: 'Generar Comprobantes' }).click();
-        
+
         await newPage.waitForURL('https://fe.afip.gob.ar/rcel/jsp/buscarPtosVtas.do');
         await newPage.selectOption('#puntodeventa', '1');
         await selectOptionInBrowser('universocomprobante', '1');
