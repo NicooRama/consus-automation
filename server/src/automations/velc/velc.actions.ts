@@ -60,6 +60,7 @@ const goToNextStep = async (page: Page) => {
 
 const submitRequest = async (page: Page) => {
     await page.locator('button').getByText('Finalizar').click();
+    await page.waitForTimeout(8000);
 }
 
 async function fillPersonalInformation(activeForm: Locator, params: CreateVelcRequestParams, page: Page) {
@@ -96,7 +97,6 @@ async function selectBranchAndDate(activeForm: Locator, page: Page, params: Crea
 
 export const createVelcRequest = async (
     params: CreateVelcRequestParams,
-    submit = false
 ): Promise<CreateVelcRequestResult> => {
     logger.info('Creating VELC request', {action: 'VELC_REQUEST', result: Result.IN_PROGRESS, params})
     let browser: Browser | undefined;
@@ -136,6 +136,7 @@ export const createVelcRequest = async (
         await selectPaymentMethod(page, params.receiveType);
         logger.info('Filling receive amount VELC request', {action: 'VELC_REQUEST', result: Result.IN_PROGRESS})
         await fillAmount(receiveDiv, params.receiveAmount);
+        //TODO: Agregar redondeo de 6 decimales para el campo "sendAmount" (actualmente si pongo 2kk en pesos, me queda 1416.4326039999999 y fall)
         logger.info('Going to personal information form', {action: 'VELC_REQUEST', result: Result.IN_PROGRESS})
         await goToNextStep(page);
         logger.info('Filling personal information', {action: 'VELC_REQUEST', result: Result.IN_PROGRESS})
@@ -146,7 +147,7 @@ export const createVelcRequest = async (
         logger.info('Filling branch and date', {action: 'VELC_REQUEST', result: Result.IN_PROGRESS})
         await selectBranchAndDate(activeForm, page, params);
 
-        if(submit) {
+        if(params.submit) {
             logger.info('Submitting request', {action: 'VELC_REQUEST', result: Result.IN_PROGRESS})
             await submitRequest(page);
         }
