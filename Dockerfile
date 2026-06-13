@@ -26,14 +26,15 @@ WORKDIR /app/server
 
 RUN npm config set strict-ssl false
 ENV MONGOMS_DISABLE_POSTINSTALL=1
+ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
 RUN npm ci --force
 
 RUN npm run build
 
 # Stage 2: Production
-FROM node:18-alpine AS production
-
-RUN apk add --no-cache python3 make g++
+# Debian-based image is required: Playwright's downloaded browser binaries
+# rely on glibc and are not supported on Alpine (musl).
+FROM node:18-bookworm-slim AS production
 
 WORKDIR /app
 
@@ -42,6 +43,10 @@ COPY --from=builder /app/server/package.json /app/server/package-lock.json ./ser
 RUN cd server && npm config set strict-ssl false && \
     MONGOMS_DISABLE_POSTINSTALL=1 \
     npm ci --omit=dev
+
+# Download the Chromium browser used by playwright.helpers.ts, along with
+# its OS-level dependencies
+RUN cd server && npx playwright install --with-deps chromium
 
 # Copy compiled server
 COPY --from=builder /app/server/dist ./server/dist
