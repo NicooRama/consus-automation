@@ -1,25 +1,32 @@
 import { NextFunction, Response } from 'express';
-import { UserRequest } from '@consus/node-core';
+import { UserRequest, auth0ToUserRequest, checkAuth0Jwt } from '@consus/node-core';
 import { ApiKeyModel } from './apiKey.model';
-import { validateToken } from '../user/user.middleware';
+import { config } from '../core/config';
 
-export const validateTokenOrApiKey = async (req: UserRequest, res: Response, next: NextFunction) => {
-    if (req.header('Authorization')) {
-        try {
+const auth0Middleware = [
+    checkAuth0Jwt({...config.auth0}),
+    auth0ToUserRequest(config.auth0.customKey),
+];
+
+export const validateAuthOrApiKey = async (req: UserRequest, res: Response, next: NextFunction) => {
+    // Try Auth0 first
+    try {
+        for (const middleware of auth0Middleware) {
             await new Promise<void>((resolve, reject) => {
-                validateToken(req, res, (error: any) => {
+                middleware(req as any, res, (error: any) => {
                     if (error) reject(error);
                     else resolve();
                 });
             });
-            if (req.user) {
-                return next();
-            }
-        } catch (error) {
-            return next(error);
         }
+        if (req.user) {
+            return next();
+        }
+    } catch (error) {
+        // Auth0 failed, fall back to API key validation
     }
 
+    // Try API key validation
     const apiKey = req.headers['x-api-key'] as string;
     if (!apiKey) {
         return res.status(401).json({ error: 'No authentication provided' });

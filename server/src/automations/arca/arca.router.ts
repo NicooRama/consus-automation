@@ -2,13 +2,13 @@ import {Router} from 'express';
 import {UserRequest, validateBody} from '@consus/node-core';
 import {arcaBillingSchema} from "./arca.validations";
 import {createArcaBilling, queryArcaBilling} from "./arca.actions";
-import {validateTokenOrApiKey} from "../../auth/auth.middleware";
+import {validateAuthOrApiKey} from "../../auth/auth.middleware";
 import { findAutomationParams } from "../../automationsInfo/automationsInfo.service";
 import { ArcaUser } from './arca.interfaces';
 
 export const arcaRouter = Router();
 
-arcaRouter.use(validateTokenOrApiKey);
+arcaRouter.use(validateAuthOrApiKey);
 
 arcaRouter.post('/billing', validateBody(arcaBillingSchema), async (req: UserRequest, res) => {
     const params = req.body;

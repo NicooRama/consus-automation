@@ -1,6 +1,6 @@
 import { Response, Router } from 'express';
 import { UserRequest, validateBody } from '@consus/node-core';
-import { validateTokenOrApiKey } from '../auth/auth.middleware';
+import { validateAuthOrApiKey } from '../auth/auth.middleware';
 import {
     createAutomationInfo,
     findAutomationInfoById,
@@ -16,7 +16,7 @@ import { addUserIdToQuery, addUserToBody } from '../user/user.middleware';
 
 export const automationsInfoRouter = Router();
 
-automationsInfoRouter.use(validateTokenOrApiKey);
+automationsInfoRouter.use(validateAuthOrApiKey);
 
 automationsInfoRouter.post('', [validateBody(createAutomationInfoSchema), addUserToBody], async (req: UserRequest, res: Response) => {
     const result = await createAutomationInfo({ ...req.body, userId: req.user._id });

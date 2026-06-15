@@ -7,6 +7,7 @@ import { ConsusGlobalStyles, SidebarProvider, toastContainerConfig, ErrorPage } 
 import { ConsusFormGlobalStyles } from '@consus/react-forms';
 import { theme } from './theme';
 import { Routes } from './routes';
+import { ConsusAutomationSidebar } from './core/ConsusAutomationSidebar';
 import 'react-toastify/dist/ReactToastify.css';
 
 const queryClient = new QueryClient({
@@ -24,6 +25,7 @@ function App() {
         <ThemeProvider theme={theme}>
             <QueryClientProvider client={queryClient}>
                 <SidebarProvider>
+                    <ConsusAutomationSidebar />
                     <ToastContainer {...(toastContainerConfig as any)} />
                     <ConsusGlobalStyles />
                     <ConsusFormGlobalStyles />

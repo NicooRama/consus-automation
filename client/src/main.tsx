@@ -10,6 +10,7 @@ import App from './App';
 import { history } from './shared/history';
 import { lang } from './core/config';
 import { basename } from './basename';
+import {AuthProvider} from "./authentication/AuthProvider";
 
 Modal.setAppElement('#root');
 const domNode: any = document.getElementById('root');
@@ -32,6 +33,8 @@ const root = createRoot(domNode);
 
 root.render(
     <Router history={history}>
-        <App />
+        <AuthProvider>
+            <App />
+        </AuthProvider>
     </Router>
 );

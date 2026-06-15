@@ -10,10 +10,13 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@auth0/auth0-react": "^2.3.0",
     "@consus/js-utils": "^1.2.13",
     "@consus/react-forms": "^3.0.12",
+    "@consus/react-modules": "^1.0.7",
     "@consus/react-ui": "^3.4.36",
     "axios": "^1.6.0",
+    "dateformat": "^5.0.3",
     "formik": "^2.4.2",
     "history": "^4.10.1",
     "i18next": "^23.11.5",

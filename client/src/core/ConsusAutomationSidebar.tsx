@@ -1,0 +1,79 @@
+import {useCallback} from 'react';
+import {icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
+import {useLocation} from 'react-router-dom';
+import {useFetchRoles, useIsAdmin} from "../authentication/role/role.hooks";
+import {setAuthorizationHeader} from "./axios";
+import {useAuth0InitializeSession} from "@consus/react-modules";
+import {useIsAuthenticationLoading, useLoggedIn} from "../authentication/authentication.hooks";
+
+export const ConsusAutomationSidebar = () => {
+    const {pathname} = useLocation();
+    const [isAdmin] = useIsAdmin();
+    const fetchRoles = useFetchRoles();
+
+    const isLoggedIn = useLoggedIn();
+    const isAuthenticationLoading = useIsAuthenticationLoading();
+
+    const onAuthenticate = useCallback((token: string) => {
+        setAuthorizationHeader(token);
+        fetchRoles();
+    }, [fetchRoles]);
+
+    useAuth0InitializeSession(onAuthenticate);
+
+    // Add your navigation sections here, e.g.:
+    // {
+    //     title: '',
+    //     buttons: [
+    //         {id: 'home', to: '/', label: 'Inicio', icon: fontAwesomeToIcon(faHome), mustLogged: false},
+    //     ]
+    // }
+    const sections: any[] = [];
+
+    if (isAdmin) {
+        // Push admin-only (backoffice) sections here.
+    }
+
+    const topButtons: any[] = isLoggedIn ? [
+        {
+            id: 'profile',
+            label: 'Perfil',
+            to: '/perfil',
+            icon: icons.user,
+            type: 'link',
+        },
+        {
+            id: 'logout',
+            label: 'Salir',
+            to: '/salir',
+            icon: icons.logout,
+            type: 'link',
+        },
+    ] : [
+        {
+            id: 'signIn',
+            label: 'Acceder',
+            to: '/ingresar',
+            icon: icons.user,
+            type: 'link',
+        },
+    ]
+
+    const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);
+
+    const homeButton = buttons.find(button => button.id === 'home');
+
+    const active = useActiveSidebarButton(buttons);
+
+    const getActive = () => pathname === "/" ? homeButton?.id : active;
+
+    return (
+        <Sidebar sections={sections}
+                 active={getActive()}
+                 isLoggedIn={isLoggedIn}
+                 loading={isAuthenticationLoading}
+                 data-testid={'sidebar'}
+                 topButtons={topButtons}
+        />
+    )
+}
