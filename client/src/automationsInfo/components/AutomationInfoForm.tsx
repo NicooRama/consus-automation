@@ -108,6 +108,7 @@ const ParamFields = ({ fieldsRef }: ParamFieldsProps) => {
                         name={field.key}
                         label={field.label}
                         type={field.inputType}
+                        placeholder={field.placeholder}
                     />
                 ))}
             </>

@@ -11,6 +11,7 @@ const fieldSchema = Joi.object({
     label: Joi.string().required(),
     inputType: Joi.string().valid(...fieldInputTypes).required(),
     required: Joi.boolean().required(),
+    placeholder: Joi.string().optional().allow(''),
 });
 
 export const createFormBuilderSchema = Joi.object({

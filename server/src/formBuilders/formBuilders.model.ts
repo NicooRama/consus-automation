@@ -7,6 +7,7 @@ const FormBuilderFieldSchema = new Schema(
         label: { type: String, required: true },
         inputType: { type: String, required: true },
         required: { type: Boolean, default: false },
+        placeholder: { type: String },
     },
     { _id: false }
 );

@@ -31,6 +31,7 @@ interface FieldFormValue {
     label: string;
     inputType: Option<FieldInputType>;
     required: boolean;
+    placeholder: string;
 }
 
 interface FormValues {
@@ -51,6 +52,7 @@ const newField = (): FieldFormValue => ({
     label: '',
     inputType: FIELD_INPUT_TYPE_OPTIONS[0],
     required: false,
+    placeholder: '',
 });
 
 const validate = (values: FormValues) => {
@@ -73,6 +75,7 @@ export const formBuilderToFormValues = (
         label: f.label,
         inputType: FIELD_INPUT_TYPE_OPTIONS.find((o) => o.value === f.inputType) ?? FIELD_INPUT_TYPE_OPTIONS[0],
         required: f.required,
+        placeholder: f.placeholder ?? '',
     })) ?? [],
 });
 
@@ -93,6 +96,7 @@ export const FormBuilderForm = ({
                     label: f.label,
                     inputType: f.inputType.value,
                     required: f.required,
+                    ...(f.placeholder ? { placeholder: f.placeholder } : {}),
                 }));
                 await onSubmit({
                     automation: values.automation!.value,
@@ -133,6 +137,7 @@ export const FormBuilderForm = ({
                                     options={FIELD_INPUT_TYPE_OPTIONS}
                                     render={(option: Option<FieldInputType>) => option?.label}
                                 />
+                                <FormInput name={`${name}.placeholder`} label="Placeholder" />
                                 <FormCheckbox name={`${name}.required`} label="Required" />
                             </>
                         )}

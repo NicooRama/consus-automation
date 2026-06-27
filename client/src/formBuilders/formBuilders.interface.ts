@@ -7,6 +7,7 @@ export interface FormBuilderField {
     label: string;
     inputType: FieldInputType;
     required: boolean;
+    placeholder?: string;
 }
 
 export interface FormBuilder {
