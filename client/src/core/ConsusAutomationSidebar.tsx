@@ -21,17 +21,36 @@ export const ConsusAutomationSidebar = () => {
 
     useAuth0InitializeSession(onAuthenticate);
 
-    // Add your navigation sections here, e.g.:
-    // {
-    //     title: '',
-    //     buttons: [
-    //         {id: 'home', to: '/', label: 'Inicio', icon: fontAwesomeToIcon(faHome), mustLogged: false},
-    //     ]
-    // }
-    const sections: any[] = [];
+    const sections: any[] = [
+        {
+            title: 'Automatizaciones',
+            buttons: [
+                {
+                    id: 'automationsInfo',
+                    to: '/automations-info',
+                    label: 'Automatizaciones',
+                    icon: icons.unorderedList,
+                    mustLogged: true,
+                    type: 'link',
+                },
+            ],
+        },
+    ];
 
     if (isAdmin) {
-        // Push admin-only (backoffice) sections here.
+        sections.push({
+            title: 'Configuration',
+            buttons: [
+                {
+                    id: 'formBuilders',
+                    to: '/form-builders',
+                    label: 'Form Builders',
+                    icon: icons.unorderedList,
+                    mustLogged: true,
+                    type: 'link',
+                },
+            ],
+        });
     }
 
     const topButtons: any[] = isLoggedIn ? [

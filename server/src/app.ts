@@ -12,6 +12,8 @@ import { healthRouter } from "./health/health.router";
 import {velcRouter} from "./automations/velc/velc.router";
 import {arcaRouter} from "./automations/arca/arca.router";
 import {automationsInfoRouter} from "./automationsInfo/automationsInfo.router";
+import {formBuildersRouter} from "./formBuilders/formBuilders.router";
+import {roleRouter} from "./user/roles/role.router";
 
 const app = express();
 connectToMongo();
@@ -29,6 +31,8 @@ app.use(`${apiBaseUrl}/health`, healthRouter);
 app.use(`${apiBaseUrl}/velc`, velcRouter);
 app.use(`${apiBaseUrl}/arca`, arcaRouter);
 app.use(`${apiBaseUrl}/automations-info`, automationsInfoRouter);
+app.use(`${apiBaseUrl}/form-builders`, formBuildersRouter);
+app.use(`${apiBaseUrl}/user/roles`, roleRouter);
 
 app.use(express.static(path.join(__dirname, '../../client/build')));
 app.use(baseUrl, express.static(path.join(__dirname, '../../client/build')));

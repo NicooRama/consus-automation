@@ -1,5 +1,5 @@
 import { Response, Router } from 'express';
-import { UserRequest, validateBody } from '@consus/node-core';
+import { parseQueryParams, UserRequest, validateBody } from '@consus/node-core';
 import { validateAuthOrApiKey } from '../auth/auth.middleware';
 import {
     createAutomationInfo,
@@ -23,7 +23,7 @@ automationsInfoRouter.post('', [validateBody(createAutomationInfoSchema), addUse
     res.json(result);
 });
 
-automationsInfoRouter.get('', [addUserIdToQuery] ,async (req: UserRequest, res: Response) => {
+automationsInfoRouter.get('', [parseQueryParams, addUserIdToQuery] ,async (req: UserRequest, res: Response) => {
     const result = await findAutomationsInfoByUser(req.user._id);
     res.json(result);
 });

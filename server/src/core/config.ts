@@ -1,6 +1,16 @@
 import { config as dotEnvConfig } from "dotenv";
 
-dotEnvConfig();
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+// dotenv-flow-style precedence: load the most specific file first. dotenv does not
+// override variables already present in process.env, so earlier files win. This makes
+// `.env.<NODE_ENV>.local` take effect (where the real secrets live) instead of only `.env`.
+[
+    `.env.${nodeEnv}.local`,
+    `.env.local`,
+    `.env.${nodeEnv}`,
+    `.env`,
+].forEach((path) => dotEnvConfig({ path }));
 
 export const config = {
     port: process.env.PORT || 5050,

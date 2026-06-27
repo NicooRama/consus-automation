@@ -19,6 +19,7 @@ const setConfigAuthorizationHeader = (config: any) => {
     }
 };
 
+console.log("TOKEN:", token);
 if(token) {
     axiosConfigs.forEach(axiosConfig => setConfigAuthorizationHeader(axiosConfig));
 }
