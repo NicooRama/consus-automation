@@ -30,7 +30,7 @@ export const theme: ConsusTheme = {
 
         primary,
         gray,
-        body: gray.white,
+        body: gray.lightest,
 
         text: "#000",
         textButton: "#fff",
@@ -118,6 +118,7 @@ export const theme: ConsusTheme = {
             placeholder: '#797979',
             border: '#E0E0E0',
             disabled: '#F2F2F2',
+            bg: 'white'
         },
 
         scrollbar: '#828282',
@@ -129,6 +130,7 @@ export const theme: ConsusTheme = {
         borderRadius: 16,
     },
     font: {
+        family: "'Nunito Sans', sans-serif",
         size: {
             xxs: 12,
             xs: 14,

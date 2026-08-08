@@ -16,10 +16,11 @@ export const FormBuildersService = {
 
     findByAutomationType: async (
         automation: string,
-        type: string
+        type: string,
+        category: string = 'params',
     ): Promise<FormBuilder | null> => {
         const { data } = await apiAxiosInstance.get(BASE_URL, {
-            params: { automation, type },
+            params: { automation, type, category },
         });
         return data;
     },

@@ -1,13 +1,13 @@
 import React from 'react';
-import { useHistory } from 'react-router-dom';
-import { Button, Container, EntityListCard, List, Loader } from '@consus/react-ui';
+import { useNavigate } from 'react-router-dom';
+import { Breadcrumb, Container, EntityListCard, FlexContainer, List, Loader, PlusButton, Text } from '@consus/react-ui';
 import { useFormBuilders, useRemoveFormBuilder } from '../formBuilders.hooks';
 import { FormBuilder } from '../formBuilders.interface';
-import { automationLabel, typeLabel } from '../../automationsInfo/automationsInfo.interface';
+import { automationLabel, formBuilderTypeLabel } from '../../automationsInfo/automationsInfo.interface';
 import { NotifierService } from '../../shared/notifier.service';
 
 export const FormBuildersListPage = () => {
-    const history = useHistory();
+    const navigate = useNavigate();
     const [items, loading] = useFormBuilders();
     const { remove } = useRemoveFormBuilder();
 
@@ -23,34 +23,44 @@ export const FormBuildersListPage = () => {
 
     return (
         <Container>
-            <h2>Form Builders</h2>
-            <Button onClick={() => history.push('/form-builders/new')}>Add</Button>
-            {loading ? (
-                <Loader />
-            ) : (
-                <List
-                    items={items}
-                    emptyMessage="No form builders configured"
-                    render={(item: FormBuilder) => (
-                        <EntityListCard
-                            confirmationRemoveMessage="Delete this form builder?"
-                            onClickRemove={() => onRemove(item)}
-                        >
-                            <div
-                                style={{ cursor: 'pointer' }}
-                                onClick={() => history.push(`/form-builders/${item._id}/edit`)}
+            <FlexContainer direction='column'>
+                <Breadcrumb items={[{ label: 'Home', link: '/' }]} title="Form Builders" />
+                {loading ? (
+                    <Loader />
+                ) : (
+                    <List
+                        items={items}
+                        emptyMessage="No form builders configured"
+                        render={(item: FormBuilder) => (
+                            <EntityListCard
+                                confirmationRemoveMessage="Delete this form builder?"
+                                onClickRemove={() => onRemove(item)}
                             >
-                                <strong>
-                                    {automationLabel(item.automation)} — {typeLabel(item.type)}
-                                </strong>
-                                <div style={{ margin: '4px 0 0', color: '#666' }}>
-                                    {item.fields.length} field{item.fields.length !== 1 ? 's' : ''}
-                                </div>
-                            </div>
-                        </EntityListCard>
-                    )}
-                />
-            )}
+                                <FlexContainer
+                                    direction='column'
+                                    gap='xxs'
+                                    onClick={() => navigate(`/form-builders/${item._id}/edit`)}
+                                >
+                                    <Text size='md' weight='bold'>
+                                        {automationLabel(item.automation)} — {formBuilderTypeLabel(item.type)} ({item.category ?? 'params'})
+                                    </Text>
+                                    <div style={{ margin: '4px 0 0' }}>
+                                        {item.fields.map((field) => (
+                                            <FlexContainer key={field.key} direction='row' align='baseline' style={{ margin: '2px 0' }}>
+                                                <Text color='fade' style={{ textTransform: 'uppercase' }} size='xxs'>{field.label}</Text>
+                                                <Text size='sm' color='fade'>({field.inputType}{field.required ? ', required' : ''})</Text>
+                                            </FlexContainer>
+                                        ))}
+                                    </div>
+                                </FlexContainer>
+                            </EntityListCard>
+                        )}
+                    />
+                )}
+                <FlexContainer justify='flex-end' style={{ width: '100%' }}>
+                    <PlusButton onClick={() => navigate('/form-builders/new')}>Crear form builder</PlusButton>
+                </FlexContainer>
+            </FlexContainer>
         </Container>
     );
 };

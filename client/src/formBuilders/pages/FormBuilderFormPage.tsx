@@ -1,6 +1,6 @@
 import React from 'react';
-import { useHistory, useParams } from 'react-router-dom';
-import { Container, Loader } from '@consus/react-ui';
+import { useNavigate, useParams } from 'react-router-dom';
+import { Breadcrumb, Container, Loader } from '@consus/react-ui';
 import { FormBuilderForm, formBuilderToFormValues } from '../components/FormBuilderForm';
 import { useFormBuilder, useSaveFormBuilder } from '../formBuilders.hooks';
 import { FormBuilderPayload } from '../formBuilders.interface';
@@ -8,7 +8,7 @@ import { NotifierService } from '../../shared/notifier.service';
 
 export const FormBuilderFormPage = () => {
     const { id } = useParams<{ id?: string }>();
-    const history = useHistory();
+    const navigate = useNavigate();
     const [formBuilder, loading] = useFormBuilder(id);
     const { save, saving } = useSaveFormBuilder();
 
@@ -28,7 +28,7 @@ export const FormBuilderFormPage = () => {
         try {
             await save({ id, data: payload });
             NotifierService.showSuccess(isEdit ? 'Form builder updated' : 'Form builder created');
-            history.push('/form-builders');
+            navigate('/form-builders');
         } catch (error: any) {
             NotifierService.showError(error?.response?.data?.message);
         }
@@ -36,7 +36,7 @@ export const FormBuilderFormPage = () => {
 
     return (
         <Container>
-            <h2>{isEdit ? 'Edit Form Builder' : 'New Form Builder'}</h2>
+            <Breadcrumb items={[{ label: 'Home', link: '/' }, { label: 'Form Builders', link: '/form-builders' }]} title={isEdit ? 'Edit Form Builder' : 'New Form Builder'} />
             <FormBuilderForm
                 initialValues={initialValues}
                 onSubmit={onSubmit}

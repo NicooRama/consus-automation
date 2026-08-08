@@ -3,7 +3,7 @@ import {icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useFetchRoles, useIsAdmin} from "../authentication/role/role.hooks";
 import {setAuthorizationHeader} from "./axios";
-import {useAuth0InitializeSession} from "@consus/react-modules";
+import {useAuth0InitializeSession} from "../authentication/auth0/auth0";
 import {useIsAuthenticationLoading, useLoggedIn} from "../authentication/authentication.hooks";
 
 export const ConsusAutomationSidebar = () => {
@@ -29,6 +29,22 @@ export const ConsusAutomationSidebar = () => {
                     id: 'automationsInfo',
                     to: '/automations-info',
                     label: 'Automatizaciones',
+                    icon: icons.unorderedList,
+                    mustLogged: true,
+                    type: 'link',
+                },
+                {
+                    id: 'automationCredentials',
+                    to: '/automation-credentials',
+                    label: 'Credenciales',
+                    icon: icons.check,
+                    mustLogged: true,
+                    type: 'link',
+                },
+                {
+                    id: 'automationRuns',
+                    to: '/automation-runs',
+                    label: 'Historial',
                     icon: icons.unorderedList,
                     mustLogged: true,
                     type: 'link',

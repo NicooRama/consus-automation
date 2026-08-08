@@ -1,14 +1,14 @@
 import {Auth0Provider} from "@auth0/auth0-react";
+import {useNavigate} from "react-router-dom";
 import {config} from "../core/config";
-import {history} from "../shared/history";
-
-const onRedirectCallback = (appState) => {
-    history.replace(
-        appState && appState.returnTo ? appState.returnTo : window.location.pathname
-    );
-};
 
 export const AuthProvider = ({children}: { children: React.ReactNode }) => {
+    const navigate = useNavigate();
+
+    const onRedirectCallback = (appState) => {
+        navigate(appState?.returnTo || '/', {replace: true});
+    };
+
     const auth0Config = {
         domain: config.auth0.domain,
         clientId: config.auth0.clientId,

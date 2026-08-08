@@ -18,9 +18,10 @@ export const findFormBuilderById = async (id: string): Promise<FormBuilder | nul
 
 export const findFormBuilderByAutomationType = async (
     automation: string,
-    type: string
+    type: string,
+    category: string = 'params',
 ): Promise<FormBuilder | null> => {
-    const doc = await FormBuilderModel.findOne({ automation, type }).lean();
+    const doc = await FormBuilderModel.findOne({ automation, type, category }).lean();
     return doc as FormBuilder | null;
 };
 

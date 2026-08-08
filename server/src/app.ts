@@ -13,6 +13,8 @@ import {velcRouter} from "./automations/velc/velc.router";
 import {arcaRouter} from "./automations/arca/arca.router";
 import {automationsInfoRouter} from "./automationsInfo/automationsInfo.router";
 import {formBuildersRouter} from "./formBuilders/formBuilders.router";
+import {automationCredentialsRouter} from "./automationCredentials/automationCredentials.router";
+import {automationRunsRouter} from "./automationRuns/automationRuns.router";
 import {roleRouter} from "./user/roles/role.router";
 
 const app = express();
@@ -32,6 +34,8 @@ app.use(`${apiBaseUrl}/velc`, velcRouter);
 app.use(`${apiBaseUrl}/arca`, arcaRouter);
 app.use(`${apiBaseUrl}/automations-info`, automationsInfoRouter);
 app.use(`${apiBaseUrl}/form-builders`, formBuildersRouter);
+app.use(`${apiBaseUrl}/automation-credentials`, automationCredentialsRouter);
+app.use(`${apiBaseUrl}/automation-runs`, automationRunsRouter);
 app.use(`${apiBaseUrl}/user/roles`, roleRouter);
 
 app.use(express.static(path.join(__dirname, '../../client/build')));

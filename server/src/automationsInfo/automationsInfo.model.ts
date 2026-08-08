@@ -7,6 +7,7 @@ export const AutomationInfoSchema: Schema = new Schema(
         automation: { type: String },
         type: { type: String },
         params: { type: Schema.Types.Mixed, default: {} },
+        credentialId: { type: String },
     },
     { timestamps: true }
 );

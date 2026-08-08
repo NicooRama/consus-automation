@@ -17,6 +17,7 @@ export const config = {
     mongoUri: process.env.MONGO_URI,
     apiKey: process.env.API_KEY,
     jwtSecret: process.env.JWT_SECRET,
+    encryptionKey: process.env.ENCRYPTION_KEY,
     auth0: {
         domain: process.env.AUTH0_DOMAIN,
         clientId: process.env.AUTH0_CLIENT_ID,

@@ -1,26 +1,33 @@
 import React from 'react';
-import { Switch, Route } from 'react-router-dom';
-import { auth0Routes } from '@consus/react-modules';
-import { HomePage } from './home/HomePage';
+import { Routes as RouterRoutes, Route, Navigate } from 'react-router-dom';
+import { auth0Routes } from './authentication/auth0/auth0';
+import { RequireAuth } from './authentication/RequireAuth';
 import { AutomationsInfoListPage } from './automationsInfo/pages/AutomationsInfoListPage';
 import { AutomationInfoFormPage } from './automationsInfo/pages/AutomationInfoFormPage';
 import { FormBuildersListPage } from './formBuilders/pages/FormBuildersListPage';
 import { FormBuilderFormPage } from './formBuilders/pages/FormBuilderFormPage';
+import { AutomationCredentialsListPage } from './automationCredentials/pages/AutomationCredentialsListPage';
+import { AutomationCredentialFormPage } from './automationCredentials/pages/AutomationCredentialFormPage';
+import { AutomationRunHistoryListPage } from './automationRunHistory/pages/AutomationRunHistoryListPage';
 
 export const Routes = () => {
     return (
         <main>
-            <Switch>
-                <Route exact path="/" component={HomePage} />
-                <Route exact path="/automations-info" component={AutomationsInfoListPage} />
-                <Route exact path="/automations-info/new" component={AutomationInfoFormPage} />
-                <Route exact path="/automations-info/:id/edit" component={AutomationInfoFormPage} />
-                <Route exact path="/form-builders" component={FormBuildersListPage} />
-                <Route exact path="/form-builders/new" component={FormBuilderFormPage} />
-                <Route exact path="/form-builders/:id/edit" component={FormBuilderFormPage} />
-                {[...auth0Routes()]}
+            <RouterRoutes>
+                <Route path="/" element={<Navigate to="/automations-info" replace />} />
+                <Route path="/automations-info" element={<RequireAuth><AutomationsInfoListPage /></RequireAuth>} />
+                <Route path="/automations-info/new" element={<RequireAuth><AutomationInfoFormPage /></RequireAuth>} />
+                <Route path="/automations-info/:id/edit" element={<RequireAuth><AutomationInfoFormPage /></RequireAuth>} />
+                <Route path="/automation-credentials" element={<RequireAuth><AutomationCredentialsListPage /></RequireAuth>} />
+                <Route path="/automation-credentials/new" element={<RequireAuth><AutomationCredentialFormPage /></RequireAuth>} />
+                <Route path="/automation-credentials/:id/edit" element={<RequireAuth><AutomationCredentialFormPage /></RequireAuth>} />
+                <Route path="/form-builders" element={<RequireAuth><FormBuildersListPage /></RequireAuth>} />
+                <Route path="/form-builders/new" element={<RequireAuth><FormBuilderFormPage /></RequireAuth>} />
+                <Route path="/form-builders/:id/edit" element={<RequireAuth><FormBuilderFormPage /></RequireAuth>} />
+                <Route path="/automation-runs" element={<RequireAuth><AutomationRunHistoryListPage /></RequireAuth>} />
+                {auth0Routes()}
                 {/* Register your feature routes here */}
-            </Switch>
+            </RouterRoutes>
         </main>
     );
 };

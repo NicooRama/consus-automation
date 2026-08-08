@@ -26,11 +26,12 @@ formBuildersRouter.post('', validateBody(createFormBuilderSchema), async (req: U
 });
 
 formBuildersRouter.get('', async (req: UserRequest, res: Response) => {
-    const { automation, type } = req.query;
+    const { automation, type, category } = req.query;
     if (automation && type) {
         const result = await findFormBuilderByAutomationType(
             automation as string,
-            type as string
+            type as string,
+            (category as string) || 'params',
         );
         return res.json(result);
     }

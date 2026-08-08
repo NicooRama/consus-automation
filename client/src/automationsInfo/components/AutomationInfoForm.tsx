@@ -1,16 +1,22 @@
 import React, { useRef, useEffect } from 'react';
 import { Formik, Form, useFormikContext } from 'formik';
-import { FormSelect, FormInput, FormTextArea, SubmitButton, FormContainer } from '@consus/react-forms';
-import { Loader } from '@consus/react-ui';
+import { FormSelect, FormInput, FormTextArea, FormCheckbox, SubmitButton, FormContainer } from '@consus/react-forms';
+import { Button, FlexContainer, Loader, Text } from '@consus/react-ui';
+import { useNavigate } from 'react-router-dom';
 import {
     AUTOMATION_OPTIONS,
     TYPE_OPTIONS,
     AutomationInfoPayload,
     AutomationName,
     AutomationInfoType,
+    credentialGroup,
 } from '../automationsInfo.interface';
-import { FormBuilderField } from '../../formBuilders/formBuilders.interface';
+import { FormBuilderField, FieldOption } from '../../formBuilders/formBuilders.interface';
+import { fieldValuesToObject } from '../../formBuilders/formBuilders.mapper';
 import { useFormBuilderByAutomationType } from '../../formBuilders/formBuilders.hooks';
+import { getNestedValue } from '../../shared/objectPath';
+import { useAutomationCredentials } from '../../automationCredentials/automationCredentials.hooks';
+import { AutomationCredential } from '../../automationCredentials/automationCredentials.interface';
 
 interface Option<T> {
     value: T;
@@ -31,34 +37,8 @@ export interface AutomationInfoFormProps {
     submitLabel?: string;
 }
 
-const getNestedValue = (obj: Record<string, any>, path: string): any => {
-    return path.split('.').reduce((acc, key) => acc?.[key], obj);
-};
-
-const setNestedValue = (obj: Record<string, any>, path: string, value: any): void => {
-    const keys = path.split('.');
-    let current = obj;
-    for (let i = 0; i < keys.length - 1; i++) {
-        if (!current[keys[i]] || typeof current[keys[i]] !== 'object') {
-            current[keys[i]] = {};
-        }
-        current = current[keys[i]];
-    }
-    current[keys[keys.length - 1]] = value;
-};
-
-export const paramsToFormValues = (
-    params: Record<string, any>,
-    fields?: FormBuilderField[],
-): Record<string, string> => {
-    if (!fields?.length) return {};
-    const values: Record<string, string> = {};
-    for (const field of fields) {
-        values[field.key] = getNestedValue(params, field.key) ?? '';
-    }
-    return values;
-};
-
+// When the automation has no form-builder fields, params are entered as raw
+// JSON text; otherwise they're mapped from the dynamic fields.
 export const formValuesToParams = (
     values: FormValues,
     fields?: FormBuilderField[],
@@ -69,15 +49,55 @@ export const formValuesToParams = (
             if (parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)) {
                 return parsed;
             }
-        } catch { /* fallback */ }
+        } catch (error) {
+            console.error('Error parsing params text:', error);
+        }
         return {};
     }
 
-    const params: Record<string, any> = {};
-    for (const field of fields) {
-        setNestedValue(params, field.key, values[field.key] ?? '');
+    return fieldValuesToObject(values, fields);
+};
+
+const CredentialSelector = () => {
+    const { values } = useFormikContext<FormValues>();
+    const navigate = useNavigate();
+    const [credentials, loading] = useAutomationCredentials();
+
+    const automation = values.automation?.value;
+    const type = values.type?.value;
+
+    if (!automation || !type) return null;
+    if (loading) return <Loader />;
+
+    const matching = credentials.filter(
+        (c: AutomationCredential) =>
+            c.automation === automation && c.type === credentialGroup(type),
+    );
+
+    if (matching.length === 0) {
+        return (
+            <FlexContainer direction="row" align="center" gap="sm"
+                style={{ padding: '8px 12px', background: '#fff3e0', borderRadius: 6 }}>
+                <Text size="sm" style={{ flex: 1 }}>No credentials found for this automation/type.</Text>
+                <Button onClick={() => navigate('/automation-credentials/new')}>Create</Button>
+            </FlexContainer>
+        );
     }
-    return params;
+
+    const options = matching.map((c: AutomationCredential) => ({
+        value: c._id!,
+        label: c.name,
+    }));
+
+    return (
+        <FormSelect
+            name="credential"
+            label="Credential"
+            options={options}
+            placeholder="Select a credential"
+            render={(option: { value: string; label: string }) => option?.label}
+        />
+    );
 };
 
 interface ParamFieldsProps {
@@ -102,15 +122,32 @@ const ParamFields = ({ fieldsRef }: ParamFieldsProps) => {
     if (fields.length > 0) {
         return (
             <>
-                {fields.map((field) => (
-                    <FormInput
-                        key={field.key}
-                        name={field.key}
-                        label={field.label}
-                        type={field.inputType}
-                        placeholder={field.placeholder}
-                    />
-                ))}
+                {fields.map((field) =>
+                    field.inputType === 'options' && field.options ? (
+                        <FormSelect
+                            key={field.key}
+                            name={field.key}
+                            label={field.label}
+                            options={field.options}
+                            placeholder={field.placeholder}
+                            render={(option: FieldOption) => option?.label}
+                        />
+                    ) : field.inputType === 'boolean' ? (
+                        <FormCheckbox
+                            key={field.key}
+                            name={field.key}
+                            label={field.label}
+                        />
+                    ) : (
+                        <FormInput
+                            key={field.key}
+                            name={field.key}
+                            label={field.label}
+                            type={field.inputType as 'text' | 'password' | 'email'}
+                            placeholder={field.placeholder}
+                        />
+                    )
+                )}
             </>
         );
     }
@@ -141,7 +178,7 @@ export const AutomationInfoForm = ({
 
         if (fields.length > 0) {
             for (const field of fields) {
-                if (field.required && !values[field.key]) {
+                if (field.required && !getNestedValue(values, field.key)) {
                     errors[field.key] = `${field.label} is required`;
                 }
             }
@@ -155,6 +192,8 @@ export const AutomationInfoForm = ({
                 errors.paramsText = 'Parameters must be a valid JSON object';
             }
         }
+        
+        console.log(errors);
 
         return errors;
     };
@@ -166,10 +205,12 @@ export const AutomationInfoForm = ({
             enableReinitialize
             onSubmit={async (values) => {
                 const params = formValuesToParams(values, fieldsRef.current);
+                const credentialId = values.credential?.value;
                 await onSubmit({
                     automation: values.automation!.value,
                     type: values.type!.value,
                     params,
+                    ...(credentialId ? { credentialId } : {}),
                 });
             }}
         >
@@ -189,6 +230,7 @@ export const AutomationInfoForm = ({
                         placeholder="Select a type"
                         render={(option: Option<AutomationInfoType>) => option?.label}
                     />
+                    <CredentialSelector />
                     <ParamFields fieldsRef={fieldsRef} />
                     <SubmitButton disabled={saving}>{submitLabel}</SubmitButton>
                 </FormContainer>

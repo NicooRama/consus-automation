@@ -104,7 +104,7 @@ export const createVelcRequest = async (
     let page: Page | undefined = undefined;
 
     try {
-        browser = await chromium.launch({headless: true, slowMo});
+        browser = await chromium.launch({headless: false, slowMo});
         context = await browser.newContext();
         page = await context.newPage();
         page.setDefaultTimeout(10000);

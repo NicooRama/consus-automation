@@ -1,7 +1,14 @@
 {
   "permissions": {
     "allow": [
-      "Bash(npx tsc:*)"
+      "Bash(npx tsc:*)",
+      "Bash(npx tsc *)",
+      "Bash(npm install *)",
+      "Bash(npx jest *)",
+      "Bash(node -e \"const p=require\\('./package.json'\\); console.log\\('main:',p.main\\); console.log\\('module:',p.module\\); console.log\\('exports:',JSON.stringify\\(p.exports,null,1\\)\\)\")",
+      "Bash(node -e \"const p=require\\('./node_modules/@consus/react-ui/package.json'\\); console.log\\('peer:',JSON.stringify\\(p.peerDependencies,null,1\\)\\); console.log\\('deps:',JSON.stringify\\(p.dependencies,null,1\\)\\)\")",
+      "Bash(node -e \"const p=require\\('./node_modules/react-paginate/package.json'\\); console.log\\('version:',p.version,'type:',p.type,'main:',p.main,'module:',p.module\\)\")",
+      "Bash(node -e \"const m=require\\('react-paginate'\\); console.log\\('typeof module:', typeof m\\); console.log\\('typeof default:', typeof m.default\\); console.log\\('__esModule:', m.__esModule\\); console.log\\('keys:', Object.keys\\(m\\).slice\\(0,10\\)\\)\")"
     ]
   }
 }

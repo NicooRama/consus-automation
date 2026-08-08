@@ -1,6 +1,13 @@
-import { AutomationName, AutomationInfoType } from '../automationsInfo/automationsInfo.interface';
+import { AutomationName, FormBuilderType } from '../automationsInfo/automationsInfo.interface';
 
-export type FieldInputType = 'text' | 'password' | 'number' | 'email';
+export type FieldInputType = 'text' | 'password' | 'number' | 'email' | 'options' | 'boolean';
+
+export interface FieldOption {
+    value: string;
+    label: string;
+}
+
+export type FormBuilderCategory = 'params' | 'credentials';
 
 export interface FormBuilderField {
     key: string;
@@ -8,11 +15,14 @@ export interface FormBuilderField {
     inputType: FieldInputType;
     required: boolean;
     placeholder?: string;
+    runtime?: boolean;
+    options?: FieldOption[];
 }
 
 export interface FormBuilder {
     _id?: string;
     automation: AutomationName;
-    type: AutomationInfoType;
+    type: FormBuilderType;
+    category: FormBuilderCategory;
     fields: FormBuilderField[];
 }

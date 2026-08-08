@@ -2,6 +2,7 @@ import mongoose from 'mongoose';
 import { config } from "./config";
 import { logger } from "./logger";
 import { Result } from "@consus/node-core";
+import { FormBuilderModel } from "../formBuilders/formBuilders.model";
 
 const START_DB_ACTION = 'START_DB';
 

@@ -1,5 +1,5 @@
 import { apiAxiosInstance } from "../core/axios";
-import { AutomationInfo, AutomationInfoPayload } from "./automationsInfo.interface";
+import { AutomationInfo, AutomationInfoPayload, HttpMethod } from "./automationsInfo.interface";
 
 const baseUrl = '/automations-info';
 
@@ -22,6 +22,17 @@ export const AutomationsInfoService = {
     },
     remove: async (id: string): Promise<{ success: boolean }> => {
         const response = await apiAxiosInstance.delete(`${baseUrl}/${id}`);
+        return response.data;
+    },
+
+    runAutomation: async (
+        endpoint: string,
+        method: HttpMethod,
+        params: Record<string, any>
+    ): Promise<any> => {
+        const response = method === 'GET'
+            ? await apiAxiosInstance.get(endpoint, { params })
+            : await apiAxiosInstance.post(endpoint, params);
         return response.data;
     },
 };

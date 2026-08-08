@@ -1,9 +1,11 @@
 import { AutomationInfo } from './automationsInfo.interface';
 import { AutomationInfoModel } from './automationsInfo.model';
 import { Types } from 'mongoose';
+import { encryptSecretFields, decryptSecretFields } from '../core/secretFields';
 
 export const createAutomationInfo = async (data: AutomationInfo): Promise<AutomationInfo> => {
-    const doc = await AutomationInfoModel.create(data);
+    const params = await encryptSecretFields(data.params, data.automation, data.type, 'params');
+    const doc = await AutomationInfoModel.create({ ...data, params });
     return doc.toObject();
 };
 
@@ -17,16 +19,30 @@ export const findAutomationsInfoByUser = async (userId: string): Promise<Automat
     return docs.map(d => d.toObject());
 };
 
+// Used by the automations to run: decrypts password params for actual use.
 export const findAutomationParams = async (userId: string, automation: string, type: string): Promise<Record<string, any> | null> => {
     const doc = await AutomationInfoModel.findOne({ userId, automation, type }).lean();
-    return doc ? doc.params : null;
+    if (!doc) return null;
+    return decryptSecretFields(doc.params, automation, type, 'params');
 };
 
 export const updateAutomationInfo = async (
     id: string,
     data: Partial<AutomationInfo>
 ): Promise<AutomationInfo | null> => {
-    const doc = await AutomationInfoModel.findByIdAndUpdate(id, data, { new: true });
+    const patch: Partial<AutomationInfo> = { ...data };
+    if (patch.params) {
+        let { automation, type } = patch;
+        if (!automation || !type) {
+            const existing = await AutomationInfoModel.findById(id).lean();
+            automation = automation ?? existing?.automation;
+            type = type ?? existing?.type;
+        }
+        if (automation && type) {
+            patch.params = await encryptSecretFields(patch.params, automation, type, 'params');
+        }
+    }
+    const doc = await AutomationInfoModel.findByIdAndUpdate(id, patch, { new: true });
     return doc ? doc.toObject() : null;
 };
 

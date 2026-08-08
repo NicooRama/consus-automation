@@ -20,11 +20,12 @@ export const useFormBuilder = (id?: string): [FormBuilder | undefined, boolean] 
 
 export const useFormBuilderByAutomationType = (
     automation?: string,
-    type?: string
+    type?: string,
+    category: string = 'params',
 ): [FormBuilder | null | undefined, boolean] => {
     const { data, isLoading } = useQuery(
-        [QUERY_KEY, automation, type],
-        () => FormBuildersService.findByAutomationType(automation!, type!),
+        [QUERY_KEY, automation, type, category],
+        () => FormBuildersService.findByAutomationType(automation!, type!, category),
         { enabled: !!automation && !!type }
     );
     return [data, isLoading];

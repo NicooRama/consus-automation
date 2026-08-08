@@ -1,42 +1,28 @@
-import React from 'react';
-import { useHistory } from 'react-router-dom';
-import { Button, Container, EntityListCard, FlexContainer, List, Loader, PlusButton, Text } from '@consus/react-ui';
+import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Breadcrumb, Container, FlexContainer, List, Loader, PlusButton } from '@consus/react-ui';
 import { useAutomationsInfo, useRemoveAutomationInfo } from '../automationsInfo.hooks';
-import { AutomationInfo, automationLabel, typeLabel } from '../automationsInfo.interface';
+import { AutomationInfo, automationLabel, typeLabel, getAutomationEndpoint } from '../automationsInfo.interface';
+import { AutomationsInfoService } from '../automationsInfo.service';
 import { useFormBuilders } from '../../formBuilders/formBuilders.hooks';
-import { FormBuilder, FormBuilderField } from '../../formBuilders/formBuilders.interface';
+import { FormBuilder } from '../../formBuilders/formBuilders.interface';
+import { RunAutomationModal } from '../components/RunAutomationModal';
+import { AutomationsInfoListCard } from '../components/AutomationsInfoListCard';
+import { getNestedValue, setNestedValue } from '../../shared/objectPath';
 import { NotifierService } from '../../shared/notifier.service';
 
-const getNestedValue = (obj: Record<string, any>, path: string): any =>
-    path.split('.').reduce((acc, key) => acc?.[key], obj);
-
-const maskValue = (value: string): string =>
-    value.length > 4 ? '•'.repeat(value.length - 4) + value.slice(-4) : '•'.repeat(value.length);
-
-const renderFieldValue = (field: FormBuilderField, params: Record<string, any>) => {
-    const raw = getNestedValue(params, field.key);
-    if (raw == null || raw === '') return null;
-    const display = field.inputType === 'password' ? maskValue(String(raw)) : String(raw);
-    return (
-        <FlexContainer key={field.key} direction='row' align='baseline' style={{ margin: '2px 0' }}>
-            <Text color='fade' style={{ textTransform: 'uppercase' }} size='xxs'>{field.label}: </Text>
-            <Text size='sm'>{display}</Text>
-        </FlexContainer>
-    );
-};
-
-const findFormBuilder = (
-    formBuilders: FormBuilder[],
-    automation: string,
-    type: string
-): FormBuilder | undefined =>
-    formBuilders.find((fb) => fb.automation === automation && fb.type === type);
+interface RunModalState {
+    item: AutomationInfo;
+    formBuilder: FormBuilder;
+}
 
 export const AutomationsInfoListPage = () => {
-    const history = useHistory();
+    const navigate = useNavigate();
     const [items, loading] = useAutomationsInfo();
     const [formBuilders, fbLoading] = useFormBuilders();
     const { remove } = useRemoveAutomationInfo();
+    const [runModal, setRunModal] = useState<RunModalState | null>(null);
+    const [running, setRunning] = useState<string | null>(null);
 
     const onRemove = async (item: AutomationInfo) => {
         if (!item._id) return;
@@ -48,46 +34,105 @@ export const AutomationsInfoListPage = () => {
         }
     };
 
+    // Runs the automation resolving its endpoint + HTTP verb from the automation
+    // type. `runtimeParams` are the values collected from the run modal (empty
+    // for automations with no input fields, e.g. query_billing).
+    const executeRun = async (item: AutomationInfo, runtimeParams: Record<string, string>) => {
+        const mapped = getAutomationEndpoint(item.automation, item.type);
+        if (!mapped) return;
+        const nestedParams: Record<string, any> = {};
+        for (const [key, value] of Object.entries(runtimeParams)) {
+            setNestedValue(nestedParams, key, value);
+        }
+        const allParams = {
+            ...item.params,
+            ...nestedParams,
+            ...(item.credentialId ? { credentialId: item.credentialId } : {}),
+        };
+        const result = await AutomationsInfoService.runAutomation(
+            mapped.endpoint,
+            mapped.method,
+            allParams,
+        );
+        if (result?.success === false) {
+            throw new Error(result?.message ?? 'Automation failed');
+        }
+        NotifierService.showSuccess(
+            result?.amount != null
+                ? `Facturación del año: $${result.amount}`
+                : 'Automation executed successfully',
+        );
+    };
+
+    const onRunClick = (item: AutomationInfo, fb?: FormBuilder) => {
+        if (fb && fb.fields.length > 0) {
+            setRunModal({ item, formBuilder: fb });
+            return;
+        }
+        onDirectRun(item);
+    };
+
+    // Automations without input fields run immediately (no modal).
+    const onDirectRun = async (item: AutomationInfo) => {
+        if (!item._id) return;
+        setRunning(item._id);
+        try {
+            await executeRun(item, {});
+        } catch (error: any) {
+            NotifierService.showError(error?.response?.data?.message ?? error?.message);
+        } finally {
+            setRunning(null);
+        }
+    };
+
+    const onRunFromModal = async (params: Record<string, string>) => {
+        if (!runModal) return;
+        await executeRun(runModal.item, params);
+        setRunModal(null);
+    };
+
     return (
         <Container>
             <FlexContainer direction='column'>
-                <Text size='lg'>Automatizaciones</Text>
+                <Breadcrumb items={[{ label: 'Home', link: '/' }]} title="Automatizaciones" />
                 {loading || fbLoading ? (
                 <Loader />
             ) : (
                 <List
                     items={items}
                     emptyMessage="No hay automatizaciones configuradas"
-                    render={(item: AutomationInfo) => {
-                        const fb = findFormBuilder(formBuilders, item.automation, item.type);
-                        return (
-                            <EntityListCard
-                                confirmationRemoveMessage="¿Seguro que deseas eliminar esta automatización?"
-                                onClickRemove={() => onRemove(item)}
-                            >
-                                <FlexContainer
-                                    direction='column'
-                                    gap='xxs'
-                                    onClick={() => history.push(`/automations-info/${item._id}/edit`)}
-                                >
-                                    <Text size='md' weight='bold'>
-                                        {automationLabel(item.automation)} — {typeLabel(item.type)}
-                                    </Text>
-                                    <div style={{ margin: '4px 0 0' }}>
-                                        {fb?.fields.map((field) =>
-                                            renderFieldValue(field, item.params)
-                                        )}
-                                    </div>
-                                </FlexContainer>
-                            </EntityListCard>
-                        );
-                    }}
+                    render={(item: AutomationInfo) => (
+                        <AutomationsInfoListCard
+                            item={item}
+                            formBuilders={formBuilders}
+                            running={running}
+                            onRemove={onRemove}
+                            onRunClick={onRunClick}
+                        />
+                    )}
                 />
-            )} 
-            <FlexContainer justify='flex-end' expand>
-                <PlusButton onClick={() => history.push('/automations-info/new')}>Crear automatizacion</PlusButton>
+            )}
+            <FlexContainer justify='flex-end' style={{ width: '100%' }}>
+                <PlusButton onClick={() => navigate('/automations-info/new')}>Crear automatizacion</PlusButton>
             </FlexContainer>
             </FlexContainer>
+
+            {runModal && (
+                <RunAutomationModal
+                    title={`Run ${automationLabel(runModal.item.automation)} — ${typeLabel(runModal.item.type)}`}
+                    fields={runModal.formBuilder.fields}
+                    defaultValues={(() => {
+                        const defaults: Record<string, string> = {};
+                        for (const field of runModal.formBuilder.fields) {
+                            const val = getNestedValue(runModal.item.params, field.key);
+                            if (val != null) defaults[field.key] = String(val);
+                        }
+                        return defaults;
+                    })()}
+                    onRun={onRunFromModal}
+                    onClose={() => setRunModal(null)}
+                />
+            )}
         </Container>
     );
 };
