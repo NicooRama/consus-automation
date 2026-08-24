@@ -41,7 +41,7 @@ services:
     container_name: consus-automation-mcp
     restart: unless-stopped
     ports:
-      - "9636:8081"
+      - "9638:8081"
     # Sin env_file a proposito: el MCP no necesita MONGO_URI, JWT_SECRET ni las
     # claves de encriptacion del server. Solo su API key.
     environment:
@@ -51,7 +51,7 @@ services:
       MCP_PATH: /mcp
       MCP_CACHE_TTL: ${MCP_CACHE_TTL:-300}
       # Habilita las tools run_* (facturar, pedir cambio, cambiar DNS). Este
-      # puerto no tiene auth: apagalo si el 9636 deja de estar solo en la LAN.
+      # puerto no tiene auth: apagalo si el 9638 deja de estar solo en la LAN.
       MCP_ENABLE_WRITES: ${MCP_ENABLE_WRITES:-true}
       # Por container_name, no por nombre de servicio: con redes externas de por
       # medio `http://app:8080` falla con ENOTFOUND.

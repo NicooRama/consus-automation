@@ -74,7 +74,7 @@ Para probar las tools a mano: `npx -y @modelcontextprotocol/inspector`
 ## Deploy
 
 El `docker-compose.yml` de la raiz levanta el servicio `mcp` con el stage `mcp` del `Dockerfile`, publicado en el
-puerto **9636** (la app usa el 9635).
+puerto **9638** (la app usa el 9635).
 
 ```bash
 npm run deploy:remote <password> mcp   # redeploya solo el MCP
@@ -108,7 +108,7 @@ claude mcp add consus-automation --scope local --env MCP_TRANSPORT=stdio \
   -- node f:/Proyectos/consus-automation/mcp/dist/index.js
 
 # remoto, http
-claude mcp add --transport http consus-automation-prod http://192.168.1.38:9636/mcp
+claude mcp add --transport http consus-automation-prod http://192.168.1.38:9638/mcp
 ```
 
 dotenv lee del cwd del proceso, asi que un cliente que arranca `node mcp/dist/index.js` desde la raiz del repo **no**
