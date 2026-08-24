@@ -1,8 +1,12 @@
 
-# Stage 1: Build
-FROM node:18-alpine AS builder
+# Stage 0: Source
+# El clone vive en su propio stage para que `builder` y `mcp-builder` sean ramas
+# hermanas. Si `mcp-builder` copiara desde `builder`, BuildKit tendria que
+# materializar todo el stage de client+server para construir el MCP, y
+# `--target mcp` dejaria de ser un build barato.
+FROM node:18-alpine AS source
 
-RUN apk add --no-cache git python3 make g++
+RUN apk add --no-cache git
 
 WORKDIR /app
 
@@ -10,6 +14,15 @@ ARG GITHUB_TOKEN
 ARG BRANCH=master
 
 RUN git clone --depth 1 --branch $BRANCH https://NicooRama:${GITHUB_TOKEN}@bitbucket.org/NicooRama/consus-automation.git .
+
+# Stage 1: Build client + server
+FROM node:18-alpine AS builder
+
+RUN apk add --no-cache git python3 make g++
+
+WORKDIR /app
+
+COPY --from=source /app /app
 
 # Build client
 WORKDIR /app/client
@@ -31,7 +44,44 @@ RUN npm ci --force
 
 RUN npm run build
 
-# Stage 2: Production
+# Stage 2: Build MCP
+# Toolchain propio (node 20 + TS 5): el MCP SDK solo exporta subpaths a traves
+# de un `exports` map y necesita moduleResolution nodenext, incompatible con el
+# tsconfig commonjs del server.
+FROM node:20-alpine AS mcp-builder
+
+WORKDIR /app/mcp
+
+COPY --from=source /app/mcp/package.json /app/mcp/package-lock.json ./
+RUN npm ci
+
+COPY --from=source /app/mcp/tsconfig.json ./
+COPY --from=source /app/mcp/src ./src
+RUN npm run build
+
+# Stage 3: MCP production
+FROM node:20-alpine AS mcp
+
+WORKDIR /app/mcp
+
+COPY --from=mcp-builder /app/mcp/package.json /app/mcp/package-lock.json ./
+RUN npm ci --omit=dev
+
+COPY --from=mcp-builder /app/mcp/dist ./dist
+
+ENV NODE_ENV=production
+ENV MCP_TRANSPORT=http
+ENV MCP_PORT=8081
+
+EXPOSE 8081
+
+CMD ["node", "dist/index.js"]
+
+# Stage 4: Production (app)
+# Tiene que quedar ULTIMO: sin --target, docker construye el ultimo stage del
+# archivo. Si `mcp` quedara al final, el build por defecto levantaria el MCP en
+# lugar de la app. Igual los compose services declaran `target` explicito.
+#
 # Debian-based image is required: Playwright's downloaded browser binaries
 # rely on glibc and are not supported on Alpine (musl).
 FROM node:18-bookworm-slim AS production

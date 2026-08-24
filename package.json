@@ -7,18 +7,27 @@
     "start": "node server/dist/app.js",
     "build": "cd ./server/dist && npm install --legacy-peer-deps",
     "build:vercel": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
-    "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../",
+    "build:all": "cd ./server && npm run build && cd ../client && npm run build && cd ../mcp && npm run build && cd ../",
+    "mcp:install": "cd ./mcp && npm install",
+    "mcp:build": "cd ./mcp && npm run build",
+    "mcp:start": "cd ./mcp && npm start",
+    "mcp:start:stdio": "cd ./mcp && npm run start:stdio",
+    "mcp:dev": "cd ./mcp && npm run start-dev",
     "deploy:vercel": "git add . && git commit -m \"fast deploy\" && git push origin master",
     "fast-deploy:vercel": "npm run build:vercel && npm run deploy:vercel",
     "deploy:local": "git pull origin master --no-ff && npm run install && npm run build:all && cp ./server/.env.production ./server/dist/.env && pm2 restart consus-automation",
-    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../",
+    "install": "cd ./server && npm install --legacy-peer-deps && cd ../client && npm install --legacy-peer-deps && cd ../mcp && npm install && cd ../",
     "docker:up": "docker compose --env-file .env.production up -d",
     "deploy:docker": "docker compose --env-file .env.production build --no-cache && npm run docker:up",
     "deploy:docker:cached": "docker compose --env-file .env.production build && npm run docker:up",
+    "deploy:remote": "node deploy-remote.js",
     "prepare": "husky"
   },
   "author": "Consus",
   "license": "ISC",
+  "dependencies": {
+    "ssh2": "^1.15.0"
+  },
   "devDependencies": {
     "husky": "^9.1.7"
   }

@@ -24,6 +24,12 @@ export const config = {
         audience: process.env.AUTH0_AUDIENCE,
         customKey: process.env.AUTH0_CUSTOM_KEY,
     },
+    hostinger: {
+        // Keeps the DNS record in sync with the public IP of the machine running
+        // this server. Runs on the half hour; set to 'false' to turn it off.
+        dnsCronEnabled: process.env.HOSTINGER_DNS_CRON_ENABLED !== 'false',
+        dnsCron: process.env.HOSTINGER_DNS_CRON || '*/30 * * * *',
+    },
     redis: {
         host: process.env.REDIS_HOST || 'localhost',
         port: Number(process.env.REDIS_PORT) || 6379,

@@ -1,8 +1,8 @@
 import Joi from 'joi';
 import { AutomationName, AutomationCredentialType } from '../automationsInfo/automationsInfo.interface';
 
-const automationNames: AutomationName[] = ['velc', 'arca'];
-const automationTypes: AutomationCredentialType[] = ['billing', 'money_request'];
+const automationNames: AutomationName[] = ['velc', 'arca', 'hostinger'];
+const automationTypes: AutomationCredentialType[] = ['billing', 'money_request', 'dns'];
 
 export const createAutomationCredentialSchema = Joi.object({
     name: Joi.string().required(),

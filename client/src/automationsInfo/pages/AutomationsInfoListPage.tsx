@@ -16,6 +16,18 @@ interface RunModalState {
     formBuilder: FormBuilder;
 }
 
+// Automations return heterogeneous payloads; surface the meaningful bit when
+// there is one, otherwise a generic confirmation.
+const runResultMessage = (result: any): string => {
+    if (result?.amount != null) return `Facturación del año: $${result.amount}`;
+    if (result?.ip) {
+        return result.updated
+            ? `DNS actualizado a ${result.ip}`
+            : `El DNS ya apuntaba a ${result.ip}`;
+    }
+    return 'Automation executed successfully';
+};
+
 export const AutomationsInfoListPage = () => {
     const navigate = useNavigate();
     const [items, loading] = useAutomationsInfo();
@@ -57,11 +69,7 @@ export const AutomationsInfoListPage = () => {
         if (result?.success === false) {
             throw new Error(result?.message ?? 'Automation failed');
         }
-        NotifierService.showSuccess(
-            result?.amount != null
-                ? `Facturación del año: $${result.amount}`
-                : 'Automation executed successfully',
-        );
+        NotifierService.showSuccess(runResultMessage(result));
     };
 
     const onRunClick = (item: AutomationInfo, fb?: FormBuilder) => {

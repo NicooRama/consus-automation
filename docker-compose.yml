@@ -3,6 +3,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      target: production
       args:
         GITHUB_TOKEN: ${GITHUB_TOKEN}
         BRANCH: ${BRANCH:-master}
@@ -26,6 +27,40 @@ services:
     image: redis:alpine
     container_name: consus-automation-redis
     restart: unless-stopped
+    networks:
+      - consus-network
+
+  mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: mcp
+      args:
+        GITHUB_TOKEN: ${GITHUB_TOKEN}
+        BRANCH: ${BRANCH:-master}
+    container_name: consus-automation-mcp
+    restart: unless-stopped
+    ports:
+      - "9636:8081"
+    # Sin env_file a proposito: el MCP no necesita MONGO_URI, JWT_SECRET ni las
+    # claves de encriptacion del server. Solo su API key.
+    environment:
+      NODE_ENV: production
+      MCP_TRANSPORT: http
+      MCP_PORT: 8081
+      MCP_PATH: /mcp
+      MCP_CACHE_TTL: ${MCP_CACHE_TTL:-300}
+      # Habilita las tools run_* (facturar, pedir cambio, cambiar DNS). Este
+      # puerto no tiene auth: apagalo si el 9636 deja de estar solo en la LAN.
+      MCP_ENABLE_WRITES: ${MCP_ENABLE_WRITES:-true}
+      # Por container_name, no por nombre de servicio: con redes externas de por
+      # medio `http://app:8080` falla con ENOTFOUND.
+      CONSUS_AUTOMATION_API_URL: http://consus-automation-app:8080/consus-automation
+      # Key activa de la coleccion `apiKeys`. Definila en .env.production.
+      CONSUS_AUTOMATION_API_KEY: ${MCP_API_KEY}
+      CONSUS_AUTOMATION_API_TIMEOUT: ${MCP_API_TIMEOUT:-120000}
+    depends_on:
+      - app
     networks:
       - consus-network
 

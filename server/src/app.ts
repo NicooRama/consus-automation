@@ -11,6 +11,8 @@ import { createConsusAutomationApiErrorHandler } from "./core/error.middleware";
 import { healthRouter } from "./health/health.router";
 import {velcRouter} from "./automations/velc/velc.router";
 import {arcaRouter} from "./automations/arca/arca.router";
+import {hostingerRouter} from "./automations/hostinger/hostinger.router";
+import {startHostingerDnsCron} from "./automations/hostinger/hostinger.scheduler";
 import {automationsInfoRouter} from "./automationsInfo/automationsInfo.router";
 import {formBuildersRouter} from "./formBuilders/formBuilders.router";
 import {automationCredentialsRouter} from "./automationCredentials/automationCredentials.router";
@@ -32,6 +34,7 @@ app.use(bodyParser.json({ limit: '50mb' }));
 app.use(`${apiBaseUrl}/health`, healthRouter);
 app.use(`${apiBaseUrl}/velc`, velcRouter);
 app.use(`${apiBaseUrl}/arca`, arcaRouter);
+app.use(`${apiBaseUrl}/hostinger`, hostingerRouter);
 app.use(`${apiBaseUrl}/automations-info`, automationsInfoRouter);
 app.use(`${apiBaseUrl}/form-builders`, formBuildersRouter);
 app.use(`${apiBaseUrl}/automation-credentials`, automationCredentialsRouter);
@@ -60,6 +63,10 @@ if (!process.env.VERCEL) {
             }
         });
     });
+
+    // Schedulers only run where there is a long-lived process (pm2 / docker),
+    // never on serverless.
+    startHostingerDnsCron();
 }
 
 export default app;

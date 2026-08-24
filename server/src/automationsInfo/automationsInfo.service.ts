@@ -19,6 +19,17 @@ export const findAutomationsInfoByUser = async (userId: string): Promise<Automat
     return docs.map(d => d.toObject());
 };
 
+// Used by schedulers: every stored automation of a given kind, across users.
+// Params come back as stored (password fields still encrypted) — decrypt them
+// before handing them to an automation.
+export const findAutomationsInfoByType = async (
+    automation: string,
+    type: string,
+): Promise<AutomationInfo[]> => {
+    const docs = await AutomationInfoModel.find({ automation, type }).lean();
+    return docs as unknown as AutomationInfo[];
+};
+
 // Used by the automations to run: decrypts password params for actual use.
 export const findAutomationParams = async (userId: string, automation: string, type: string): Promise<Record<string, any> | null> => {
     const doc = await AutomationInfoModel.findOne({ userId, automation, type }).lean();

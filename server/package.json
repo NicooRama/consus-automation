@@ -25,6 +25,7 @@
     "express-jwt": "^8.5.1",
     "jwks-rsa": "^3.2.2",
     "mongoose": "^6.11.3",
+    "node-cron": "^4.6.0",
     "playwright": "^1.60.0",
     "zod": "^3.24.2"
   },

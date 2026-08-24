@@ -2,10 +2,10 @@ import Joi from 'joi';
 import { AutomationName, FormBuilderType } from '../automationsInfo/automationsInfo.interface';
 import { FieldInputType, FormBuilderCategory } from './formBuilders.interface';
 
-const automationNames: AutomationName[] = ['velc', 'arca'];
+const automationNames: AutomationName[] = ['velc', 'arca', 'hostinger'];
 // Accepts both fine automation types (params) and coarse credential types
 // (credentials category).
-const formBuilderTypes: FormBuilderType[] = ['add_billing', 'query_billing', 'money_request', 'billing'];
+const formBuilderTypes: FormBuilderType[] = ['add_billing', 'query_billing', 'money_request', 'update_dns_record', 'billing', 'dns'];
 const fieldInputTypes: FieldInputType[] = ['text', 'password', 'number', 'email', 'options', 'boolean'];
 const formBuilderCategories: FormBuilderCategory[] = ['params', 'credentials'];
 
