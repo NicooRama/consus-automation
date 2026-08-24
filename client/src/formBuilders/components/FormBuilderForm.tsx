@@ -159,8 +159,10 @@ const FieldCardContent = ({ name, value }: { name: string; value: FieldFormValue
                 <FormTextArea
                     name={`${name}.optionsText`}
                     label="Options (value:label, one per line)"
-                    rows={4}
                     placeholder={'cash_ars:Pesos ARS\nusdt:USDT\ncash_usd:Cash USD'}
+                    // Ver AutomationInfoForm: `rows` funciona en runtime pero no
+                    // esta en el tipo, que deriva de las props de <input>.
+                    {...({ rows: 4 } as object)}
                 />
             )}
             {!isOptions && (

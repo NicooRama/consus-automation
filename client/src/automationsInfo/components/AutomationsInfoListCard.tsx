@@ -21,11 +21,12 @@ interface AutomationsInfoListCardProps {
     onRunClick: (item: AutomationInfo, formBuilder?: FormBuilder) => void;
 }
 
+// `onRemove` sigue en las props (el padre lo pasa) pero esta card todavia no
+// renderiza el boton de borrar, asi que no se desestructura.
 export const AutomationsInfoListCard = ({
     item,
     formBuilders,
     running,
-    onRemove,
     onRunClick,
 }: AutomationsInfoListCardProps) => {
     const navigate = useNavigate();
@@ -61,7 +62,6 @@ export const AutomationsInfoListCard = ({
                         icon={faPlay}
                         variant='secondary'
                         circle={false}
-                        size='lg'
                     />
                 )}
             </FlexContainer>

@@ -156,7 +156,10 @@ const ParamFields = ({ fieldsRef }: ParamFieldsProps) => {
         <FormTextArea
             name="paramsText"
             label="Parameters (JSON)"
-            rows={10}
+            // FormTextArea renderiza un <textarea> pero react-forms lo tipa contra
+            // las props de <input>, que no incluyen `rows`. El runtime si lo
+            // reenvia al elemento, asi que va spreadeado como en App.tsx.
+            {...({ rows: 10 } as object)}
         />
     );
 };

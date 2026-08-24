@@ -118,7 +118,6 @@ export const theme: ConsusTheme = {
             placeholder: '#797979',
             border: '#E0E0E0',
             disabled: '#F2F2F2',
-            bg: 'white'
         },
 
         scrollbar: '#828282',
