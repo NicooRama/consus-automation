@@ -17,8 +17,8 @@ export const config = {
     path: process.env.MCP_PATH || '/mcp',
     /**
      * Las tools de ejecucion (facturar en ARCA, pedir plata en VELC, cambiar
-     * DNS) disparan acciones reales e irreversibles, y el puerto del MCP no
-     * tiene auth. Por eso vienen apagadas: hay que prenderlas explicitamente.
+     * DNS) disparan acciones reales e irreversibles, y este servidor no tiene
+     * auth propia. Por eso vienen apagadas: hay que prenderlas explicitamente.
      */
     enableWrites: process.env.MCP_ENABLE_WRITES === 'true',
     api: {

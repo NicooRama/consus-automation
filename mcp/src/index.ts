@@ -2,10 +2,10 @@ import { config } from './config.js';
 import { logger } from './logger.js';
 import { startHttpTransport } from './transports/http.js';
 import { startStdioTransport } from './transports/stdio.js';
-import { logToolRegistration } from './server.js';
+import { logStartupConfig } from './server.js';
 
 const main = async (): Promise<void> => {
-    logToolRegistration();
+    logStartupConfig();
     if (config.transport === 'stdio') {
         await startStdioTransport();
         return;

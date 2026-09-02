@@ -5,13 +5,17 @@ Cualquier cliente MCP (consus-ai, Claude Desktop, Claude Code, el Inspector) pue
 
 ## Seguridad: leelo antes de exponerlo
 
-- **El MCP no tiene autenticacion propia.** Cualquiera que llegue al puerto puede usar todas las tools registradas.
-- **Se autentica contra la API con una `x-api-key`** de la coleccion `apiKeys` de Mongo. Esa key identifica a **un
-  usuario**, y todos los listados de la API son por usuario: el MCP ve exactamente lo que ve ese usuario, nada mas.
-- **Las tools `run_*` disparan acciones reales e irreversibles** (emitir una factura en ARCA, crear un pedido en VELC,
-  cambiar un registro DNS). Estan detras de `MCP_ENABLE_WRITES`, que viene en `false` por default.
-- Mientras el puerto viva solo en la LAN, con tools de lectura, el riesgo es acotado. Si se publica hacia afuera:
-  poner un reverse proxy con TLS y auth adelante (no TLS dentro del proceso Node) y apagar `MCP_ENABLE_WRITES`.
+**Este MCP corre solo en la LAN y no se expone a internet.** Ese es su modelo de seguridad, no un detalle de deploy.
+
+- **No tiene autenticacion propia.** Cualquiera que llegue al puerto 9638 puede usar todas las tools registradas.
+- **Se autentica contra la API mandando el header `x-api-key`** en cada request, con una key de la coleccion
+  `apiKeys` de Mongo. Esa key identifica a **un usuario**, y todos los listados de la API son por usuario: el MCP ve
+  exactamente lo que ve ese usuario, nada mas.
+- **Las tools `run_*` disparan acciones reales e irreversibles** (emitir una factura en ARCA, crear un pedido en
+  VELC, cambiar un registro DNS). Estan detras de `MCP_ENABLE_WRITES`, que viene en `false` por default.
+
+Si alguna vez se publica hacia afuera, esto no alcanza: hay que ponerle un reverse proxy con TLS y auth real
+adelante (no TLS dentro del proceso Node) y revisar `MCP_ENABLE_WRITES`.
 
 ## Tools
 
@@ -95,7 +99,7 @@ Ver [.env.example](.env.example).
 | `MCP_CACHE_TTL` | `300` | TTL en segundos del cache |
 | `MCP_ENABLE_WRITES` | `false` | Registra las tools `run_*` |
 | `CONSUS_AUTOMATION_API_URL` | `http://localhost:8080/consus-automation` | Base url del backend, sin `/api` |
-| `CONSUS_AUTOMATION_API_KEY` | — | **Obligatoria.** Se manda como `x-api-key` |
+| `CONSUS_AUTOMATION_API_KEY` | — | **Obligatoria.** Se manda como header `x-api-key` |
 | `CONSUS_AUTOMATION_API_TIMEOUT` | `120000` | Timeout en ms. Alto: las automatizaciones corren Playwright |
 
 ## Registrarlo en Claude Code
@@ -107,8 +111,8 @@ claude mcp add consus-automation --scope local --env MCP_TRANSPORT=stdio \
   --env CONSUS_AUTOMATION_API_KEY=<key> \
   -- node f:/Proyectos/consus-automation/mcp/dist/index.js
 
-# remoto, http
-claude mcp add --transport http consus-automation-prod http://192.168.1.38:9638/mcp
+# en la LAN, http
+claude mcp add --transport http consus-automation-lan http://192.168.1.38:9638/mcp
 ```
 
 dotenv lee del cwd del proceso, asi que un cliente que arranca `node mcp/dist/index.js` desde la raiz del repo **no**

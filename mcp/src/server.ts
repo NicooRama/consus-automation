@@ -2,6 +2,7 @@ import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { config } from './config.js';
 import { logger } from './logger.js';
 import { AutomationsService } from './automations/automations.service.js';
+import { ApiClient } from './api.client.js';
 import { registerAutomationsTools } from './automations/automations.tools.js';
 import { registerAutomationQueryTools, registerAutomationRunTools } from './automations/automations.run.tools.js';
 
@@ -10,7 +11,7 @@ import { registerAutomationQueryTools, registerAutomationRunTools } from './auto
  * McpServer: en modo HTTP stateless creamos un server por request, y no
  * queremos perder el cache de los listados en cada llamada.
  */
-const service = new AutomationsService();
+const service = new AutomationsService(new ApiClient());
 
 const INSTRUCTIONS = [
     'Acceso a consus-automation: las automatizaciones configuradas del usuario, su historial de ejecuciones, sus credenciales (solo nombres) y la ejecucion de las automatizaciones de ARCA (facturacion), VELC (pedidos de cambio) y Hostinger (DNS).',
@@ -21,13 +22,8 @@ const INSTRUCTIONS = [
 
 export const createMcpServer = (): McpServer => {
     const server = new McpServer(
-        {
-            name: 'consus-automation-mcp',
-            version: '1.0.0',
-        },
-        {
-            instructions: INSTRUCTIONS,
-        },
+        { name: 'consus-automation-mcp', version: '1.0.0' },
+        { instructions: INSTRUCTIONS },
     );
 
     registerAutomationsTools(server, service);
@@ -40,12 +36,12 @@ export const createMcpServer = (): McpServer => {
     return server;
 };
 
-export const logToolRegistration = (): void => {
-    logger.info('tools registered', {
-        read: true,
+export const automationsService = service;
+
+export const logStartupConfig = (): void => {
+    logger.info('configuracion', {
+        transport: config.transport,
         writes: config.enableWrites,
         ...(config.api.apiKey ? {} : { warning: 'CONSUS_AUTOMATION_API_KEY vacia: la API va a responder 401' }),
     });
 };
-
-export const automationsService = service;

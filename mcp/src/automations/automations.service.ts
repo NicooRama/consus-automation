@@ -35,7 +35,8 @@ const buildQuery = (params: Record<string, string | undefined>): string => {
  * las tools para que el cache del ApiClient se comparta entre todas.
  */
 export class AutomationsService {
-    constructor(private readonly api = new ApiClient()) {}
+    // El cliente viene de afuera: lleva la identidad del que hizo el request.
+    constructor(private readonly api: ApiClient) {}
 
     async listAutomations(): Promise<AutomationInfo[]> {
         const docs = await this.api.get<AutomationInfo[]>('/api/automations-info');

@@ -33,6 +33,11 @@ const describeError = (error: unknown): string => {
  * `x-api-key` no es opcional: sin el, la API responde 401. La key identifica a
  * UN usuario y todos los listados son por usuario, o sea que este MCP ve
  * exactamente lo que ve ese usuario.
+ *
+ * OJO con el cache: se indexa SOLO por path, y eso vale unicamente porque hay
+ * una sola identidad. Si alguna vez se agrega auth por cliente (un x-api-key o
+ * un bearer distinto por request), hay que meter la identidad en la clave o el
+ * primero en pedir un path le va a servir sus datos a todos los demas.
  */
 export class ApiClient {
     private readonly cache = new Map<string, CacheEntry>();
