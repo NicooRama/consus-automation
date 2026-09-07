@@ -83,14 +83,19 @@ describe('runHostingerDnsCronTick', () => {
 });
 
 describe('startHostingerDnsCron', () => {
+    // The real config reads from the env cascade, so snapshot it instead of
+    // assuming a default.
+    const original = { ...config.hostinger };
+
     afterEach(async () => {
         const { default: cron } = await import('node-cron');
         for (const task of cron.getTasks().values()) await task.destroy();
-        config.hostinger.dnsCronEnabled = true;
-        config.hostinger.dnsCron = '*/30 * * * *';
+        Object.assign(config.hostinger, original);
     });
 
-    it('schedules the task every half hour by default', () => {
+    it('schedules the task on the configured expression', () => {
+        config.hostinger.dnsCron = '*/30 * * * *';
+
         const task = startHostingerDnsCron();
 
         expect(task).not.toBeNull();

@@ -6,7 +6,7 @@ import * as path from "path";
 import { connectToMongo } from "./core/mongo";
 import { config } from "./core/config";
 import { logger } from "./core/logger";
-import { logId, Result, createErrorHandlerMiddleware, uncaughtExceptionHandler, auth0ErrorMiddleware } from "@consus/node-core";
+import { logId, Result, createErrorHandlerMiddleware, uncaughtExceptionHandler } from "@consus/node-core";
 import { createConsusAutomationApiErrorHandler } from "./core/error.middleware";
 import { healthRouter } from "./health/health.router";
 import {velcRouter} from "./automations/velc/velc.router";
@@ -18,6 +18,7 @@ import {formBuildersRouter} from "./formBuilders/formBuilders.router";
 import {automationCredentialsRouter} from "./automationCredentials/automationCredentials.router";
 import {automationRunsRouter} from "./automationRuns/automationRuns.router";
 import {roleRouter} from "./user/roles/role.router";
+import {authRouter} from "./auth/auth.router";
 
 const app = express();
 connectToMongo();
@@ -32,6 +33,7 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json({ limit: '50mb' }));
 
 app.use(`${apiBaseUrl}/health`, healthRouter);
+app.use(`${apiBaseUrl}/auth`, authRouter);
 app.use(`${apiBaseUrl}/velc`, velcRouter);
 app.use(`${apiBaseUrl}/arca`, arcaRouter);
 app.use(`${apiBaseUrl}/hostinger`, hostingerRouter);
@@ -48,7 +50,6 @@ app.get(`**`, (_req: Request, res: Response) => {
     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
 });
 
-app.use(auth0ErrorMiddleware);
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createConsusAutomationApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);

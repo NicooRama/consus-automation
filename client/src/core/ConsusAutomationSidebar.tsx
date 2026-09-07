@@ -1,9 +1,7 @@
-import {useCallback} from 'react';
+import {useEffect} from 'react';
 import {icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
 import {useLocation} from 'react-router-dom';
 import {useFetchRoles, useIsAdmin} from "../authentication/role/role.hooks";
-import {setAuthorizationHeader} from "./axios";
-import {useAuth0InitializeSession} from "../authentication/auth0/auth0";
 import {useIsAuthenticationLoading, useLoggedIn} from "../authentication/authentication.hooks";
 
 export const ConsusAutomationSidebar = () => {
@@ -14,12 +12,13 @@ export const ConsusAutomationSidebar = () => {
     const isLoggedIn = useLoggedIn();
     const isAuthenticationLoading = useIsAuthenticationLoading();
 
-    const onAuthenticate = useCallback((token: string) => {
-        setAuthorizationHeader(token);
-        fetchRoles();
-    }, [fetchRoles]);
-
-    useAuth0InitializeSession(onAuthenticate);
+    // The role query resolves to undefined while signed out and never refetches
+    // (staleTime: Infinity), so pull it again as soon as a session exists.
+    useEffect(() => {
+        if (isLoggedIn) {
+            fetchRoles();
+        }
+    }, [isLoggedIn, fetchRoles]);
 
     const sections: any[] = [
         {

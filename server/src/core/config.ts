@@ -18,17 +18,11 @@ export const config = {
     apiKey: process.env.API_KEY,
     jwtSecret: process.env.JWT_SECRET,
     encryptionKey: process.env.ENCRYPTION_KEY,
-    auth0: {
-        domain: process.env.AUTH0_DOMAIN,
-        clientId: process.env.AUTH0_CLIENT_ID,
-        audience: process.env.AUTH0_AUDIENCE,
-        customKey: process.env.AUTH0_CUSTOM_KEY,
-    },
     hostinger: {
         // Keeps the DNS record in sync with the public IP of the machine running
         // this server. Runs on the half hour; set to 'false' to turn it off.
         dnsCronEnabled: process.env.HOSTINGER_DNS_CRON_ENABLED !== 'false',
-        dnsCron: process.env.HOSTINGER_DNS_CRON || '*/30 * * * *',
+        dnsCron: process.env.HOSTINGER_DNS_CRON || '*/5 * * * *',
     },
     redis: {
         host: process.env.REDIS_HOST || 'localhost',

@@ -1,43 +1,28 @@
 import axios from "axios";
 import {config} from "./config";
-
-const token = localStorage.getItem('token');
+import {getStoredToken} from "../authentication/authentication.storage";
 
 const apiAxiosConfig: any = {
     baseURL: config.apiUrl || `/api`,
 }
 
-const authAxiosConfig: any = {
-    baseURL: `${config.authenticationApiUrl}/api`,
-}
-
-const axiosConfigs = [apiAxiosConfig, authAxiosConfig];
-
-const setConfigAuthorizationHeader = (config: any) => {
-    config.headers = {
-        Authorization: `Bearer ${token}`
-    }
-};
-
-console.log("TOKEN:", token);
-if(token) {
-    axiosConfigs.forEach(axiosConfig => setConfigAuthorizationHeader(axiosConfig));
-}
-
 export const apiAxiosInstance = axios.create(apiAxiosConfig);
 
-export const authAxiosInstance = axios.create(authAxiosConfig);
-
-const axiosInstances = [apiAxiosInstance, authAxiosInstance];
-
-export const setApiKey = (token:string) => {
+export const setApiKey = (token: string) => {
     apiAxiosInstance.defaults.headers.common['x-api-key'] = token;
 }
 
 export const setAuthorizationHeader = (token: string) => {
-    axiosInstances.forEach(axiosInstance => axiosInstance.defaults.headers.common.Authorization = `Bearer ${token}`);
+    apiAxiosInstance.defaults.headers.common.Authorization = `Bearer ${token}`;
 }
 
 export const deleteAuthorizationHeader = () => {
-    axiosInstances.forEach(axiosInstance => axiosInstance.defaults.headers.common.Authorization = ``);
+    delete apiAxiosInstance.defaults.headers.common.Authorization;
 };
+
+// Restore the session token before anything gets a chance to call the API, so the
+// first render of a reloaded page is already authenticated.
+const storedToken = getStoredToken();
+if (storedToken) {
+    setAuthorizationHeader(storedToken);
+}

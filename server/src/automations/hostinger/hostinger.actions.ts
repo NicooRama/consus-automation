@@ -95,13 +95,16 @@ export const getZoneRecords = async (
     return Array.isArray(zone) ? zone : [];
 };
 
-const findRecordContent = (
+// Every value currently assigned to the name+type. A name can hold more than
+// one A record, and all of them have to be considered before deciding the zone
+// is already up to date.
+const findRecordContents = (
     zone: HostingerZoneRecord[],
     name: string,
     type: string,
-): string | null => {
+): string[] => {
     const entry = zone.find((record) => record.name === name && record.type === type);
-    return entry?.records?.[0]?.content ?? null;
+    return (entry?.records ?? []).map((record) => record.content).filter(Boolean);
 };
 
 /**
@@ -123,9 +126,14 @@ export const updateDnsRecord = async (
         info('Public IP resolved', { params: { ip } });
 
         const zone = await getZoneRecords(domain, credentials.apiToken);
-        const previousIp = findRecordContent(zone, recordName, RECORD_TYPE);
+        const currentIps = findRecordContents(zone, recordName, RECORD_TYPE);
+        const previousIp = currentIps[0] ?? null;
 
-        if (previousIp === ip && !force) {
+        // Only a record holding exactly this IP and nothing else is up to date:
+        // while the name still resolves to other addresses it has to be rewritten.
+        const isUpToDate = currentIps.length === 1 && currentIps[0] === ip;
+
+        if (isUpToDate && !force) {
             logger.info('Hostinger DNS record already up to date', {
                 action: ACTION,
                 result: Result.SUCCESS,

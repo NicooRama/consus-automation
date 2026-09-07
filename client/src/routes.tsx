@@ -1,6 +1,8 @@
 import React from 'react';
 import { Routes as RouterRoutes, Route, Navigate } from 'react-router-dom';
-import { auth0Routes } from './authentication/auth0/auth0';
+import { SignInPage } from './authentication/pages/SignInPage';
+import { SignUpPage } from './authentication/pages/SignUpPage';
+import { SignOutPage } from './authentication/pages/SignOutPage';
 import { RequireAuth } from './authentication/RequireAuth';
 import { AutomationsInfoListPage } from './automationsInfo/pages/AutomationsInfoListPage';
 import { AutomationInfoFormPage } from './automationsInfo/pages/AutomationInfoFormPage';
@@ -25,7 +27,9 @@ export const Routes = () => {
                 <Route path="/form-builders/new" element={<RequireAuth><FormBuilderFormPage /></RequireAuth>} />
                 <Route path="/form-builders/:id/edit" element={<RequireAuth><FormBuilderFormPage /></RequireAuth>} />
                 <Route path="/automation-runs" element={<RequireAuth><AutomationRunHistoryListPage /></RequireAuth>} />
-                {auth0Routes()}
+                <Route path="/ingresar" element={<SignInPage />} />
+                <Route path="/registrarse" element={<SignUpPage />} />
+                <Route path="/salir" element={<SignOutPage />} />
                 {/* Register your feature routes here */}
             </RouterRoutes>
         </main>

@@ -1,32 +1,21 @@
 import { NextFunction, Response } from 'express';
-import { UserRequest, auth0ToUserRequest, checkAuth0Jwt } from '@consus/node-core';
+import { UserRequest, validateToken } from '@consus/node-core';
 import { ApiKeyModel } from './apiKey.model';
 import { config } from '../core/config';
 
-const auth0Middleware = [
-    checkAuth0Jwt({...config.auth0}),
-    auth0ToUserRequest(config.auth0.customKey),
-];
+// Session tokens are the ones this API issues itself from /auth/login and
+// /auth/register: an HS256 JWT whose payload is the `{_id, username}` that
+// node-core puts straight on `req.user`.
+const validateSessionToken = validateToken(config.jwtSecret as string);
 
 export const validateAuthOrApiKey = async (req: UserRequest, res: Response, next: NextFunction) => {
-    // Try Auth0 first
-    try {
-        for (const middleware of auth0Middleware) {
-            await new Promise<void>((resolve, reject) => {
-                middleware(req as any, res, (error: any) => {
-                    if (error) reject(error);
-                    else resolve();
-                });
-            });
-        }
-        if (req.user) {
-            return next();
-        }
-    } catch (error) {
-        // Auth0 failed, fall back to API key validation
+    // A bearer token means a signed-in user: let node-core verify it and answer
+    // with its own 401 when it does not check out.
+    if (req.header('Authorization')) {
+        return validateSessionToken(req, res, next);
     }
 
-    // Try API key validation
+    // Otherwise fall back to the API key used by the MCP and other integrations.
     const apiKey = req.headers['x-api-key'] as string;
     if (!apiKey) {
         return res.status(401).json({ error: 'No authentication provided' });

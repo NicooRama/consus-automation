@@ -1,18 +1,19 @@
 import React from 'react';
-import { Navigate } from 'react-router-dom';
-import { useAuth0 } from '@auth0/auth0-react';
+import { Navigate, useLocation } from 'react-router-dom';
+import { useAuth } from './authentication.hooks';
 
-// Guards protected routes: while Auth0 resolves the session nothing is rendered,
-// and unauthenticated users are redirected to the sign-in page.
+// Guards protected routes: while the stored session is being checked nothing is
+// rendered, and unauthenticated users are redirected to the sign-in page.
 export const RequireAuth = ({ children }: { children: React.ReactNode }) => {
-    const { isAuthenticated, isLoading } = useAuth0();
+    const { isAuthenticated, isLoading } = useAuth();
+    const location = useLocation();
 
     if (isLoading) {
         return <div />;
     }
 
     if (!isAuthenticated) {
-        return <Navigate to="/ingresar" replace />;
+        return <Navigate to="/ingresar" state={{ from: location.pathname }} replace />;
     }
 
     return <>{children}</>;

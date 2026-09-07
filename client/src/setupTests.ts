@@ -6,7 +6,8 @@ global.TextEncoder = TextEncoder as any;
 global.TextDecoder = TextDecoder as any;
 
 jest.mock("../src/core/config", () => ({
+    lang: 'en',
     config: {
-        authenticationApiUrl: 'http://localhost:8142'
+        apiUrl: 'http://localhost:4000/consus-automation/api'
     }
 }));

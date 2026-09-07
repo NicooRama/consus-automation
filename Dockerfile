@@ -29,9 +29,6 @@ WORKDIR /app/client
 
 RUN npm ci --legacy-peer-deps
 
-ARG VITE_AUTHENTICATION_API
-ENV VITE_AUTHENTICATION_API=$VITE_AUTHENTICATION_API
-
 RUN npm run build
 
 # Build server

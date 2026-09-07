@@ -1,17 +1,13 @@
-import {useAuth0} from "@auth0/auth0-react";
+import { useContext } from 'react';
+import { AuthContext, AuthContextValue } from './AuthProvider';
 
-const userData = JSON.parse(localStorage.getItem('user') || '{}');
+export const useAuth = (): AuthContextValue => useContext(AuthContext);
 
-export const useUserData = () => {
-    return userData;
-}
+export const useUserData = () => useAuth().user;
 
 export const useLoggedIn = () => {
-    const { isAuthenticated, isLoading } = useAuth0();
+    const { isAuthenticated, isLoading } = useAuth();
     return isAuthenticated && !isLoading;
-}
+};
 
-export const useIsAuthenticationLoading = () => {
-    const { isLoading } = useAuth0();
-    return isLoading;
-}
+export const useIsAuthenticationLoading = () => useAuth().isLoading;
