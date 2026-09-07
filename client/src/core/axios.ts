@@ -2,8 +2,12 @@ import axios from "axios";
 import {config} from "./config";
 import {getStoredToken} from "../authentication/authentication.storage";
 
+// Debe coincidir con el prefijo donde el server monta la API (`baseUrl` en
+// server/src/app.ts) y con el proxy de vite.config.ts. VITE_API solo hace falta
+// para apuntar a otro host; sin ella, este default ya es el correcto tanto en
+// dev como en el build que sirve el propio server.
 const apiAxiosConfig: any = {
-    baseURL: config.apiUrl || `/api`,
+    baseURL: config.apiUrl || `/consus-automation/api`,
 }
 
 export const apiAxiosInstance = axios.create(apiAxiosConfig);
