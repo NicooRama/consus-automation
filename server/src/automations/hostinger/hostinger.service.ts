@@ -39,6 +39,9 @@ interface RunDnsUpdateInput {
     // Fully resolved params. Callers merge stored automation params with any
     // per-run overrides before getting here.
     params: Record<string, any>;
+    // Whether to store the run in the automation run history. The scheduler
+    // passes false so cron runs don't flood it.
+    recordRun?: boolean;
 }
 
 interface RunDnsUpdateOutput {
@@ -47,19 +50,20 @@ interface RunDnsUpdateOutput {
 }
 
 /**
- * Resolves credentials, runs the DNS update and records the run. Shared by the
- * HTTP route and the scheduler so both behave identically and both show up in
- * the run history.
+ * Resolves credentials, runs the DNS update and, unless `recordRun` is false,
+ * records the run. Shared by the HTTP route and the scheduler so both behave
+ * identically; only manual runs show up in the run history.
  */
 export const runHostingerDnsUpdate = async ({
     userId,
     credentialId,
     params,
+    recordRun = true,
 }: RunDnsUpdateInput): Promise<RunDnsUpdateOutput> => {
     const cleanParams = stripEmptyValues(params);
 
     const fail = async (message: string): Promise<RunDnsUpdateOutput> => {
-        await recordAutomationRun({
+        if (recordRun) await recordAutomationRun({
             userId,
             automation: HOSTINGER_AUTOMATION,
             type: UPDATE_DNS_RECORD_TYPE,
@@ -76,7 +80,7 @@ export const runHostingerDnsUpdate = async ({
 
     const start = Date.now();
     const result = await updateDnsRecord(cleanParams as UpdateDnsRecordParams, credentials);
-    await recordAutomationRun({
+    if (recordRun) await recordAutomationRun({
         userId,
         automation: HOSTINGER_AUTOMATION,
         type: UPDATE_DNS_RECORD_TYPE,

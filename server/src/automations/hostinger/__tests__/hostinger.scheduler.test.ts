@@ -51,11 +51,13 @@ describe('runHostingerDnsCronTick', () => {
             userId: 'user-1',
             credentialId: 'cred-1',
             params: { domain: 'example.com' },
+            recordRun: false,
         });
         expect(runMock).toHaveBeenNthCalledWith(2, {
             userId: 'user-2',
             credentialId: 'cred-2',
             params: { domain: 'other.com', ttl: 300 },
+            recordRun: false,
         });
     });
 

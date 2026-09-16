@@ -15,9 +15,9 @@ const TASK_NAME = 'hostinger-dns-update';
 
 /**
  * Runs every stored `update_dns_record` automation, one per configured domain.
- * Each run is recorded in the automation run history, exactly as if it had been
- * triggered from the UI, and the action itself skips the write when the record
- * already points at the current IP.
+ * Scheduled runs are only logged, not recorded in the automation run history,
+ * and the action itself skips the write when the record already points at the
+ * current IP.
  */
 export const runHostingerDnsCronTick = async (): Promise<void> => {
     try {
@@ -45,6 +45,7 @@ export const runHostingerDnsCronTick = async (): Promise<void> => {
                     userId: automation.userId,
                     credentialId: automation.credentialId,
                     params,
+                    recordRun: false,
                 });
                 logger.info('Scheduled Hostinger DNS update finished', {
                     action: ACTION,
