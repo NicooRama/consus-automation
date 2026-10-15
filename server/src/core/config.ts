@@ -1,4 +1,5 @@
 import { config as dotEnvConfig } from "dotenv";
+import { ApiLogger } from "@consus/node-core";
 
 const nodeEnv = process.env.NODE_ENV || 'development';
 
@@ -28,5 +29,24 @@ export const config = {
         host: process.env.REDIS_HOST || 'localhost',
         port: Number(process.env.REDIS_PORT) || 6379,
         cacheEnabled: process.env.REDIS_CACHE_ENABLED === 'true'
+    }
+};
+
+// Settings without which some endpoints cannot work. Logged at startup so a
+// misconfigured deploy shows up in the logs right away instead of as an
+// opaque 500 on the first request that needs them.
+const requiredSettings: { name: string; value: unknown; impact: string }[] = [
+    { name: 'MONGO_URI', value: config.mongoUri, impact: 'every endpoint that reads or writes data' },
+    { name: 'JWT_SECRET', value: config.jwtSecret, impact: 'login and bearer-token authentication' },
+    { name: 'ENCRYPTION_KEY', value: config.encryptionKey, impact: 'saving and using credentials with password fields (ARCA, Hostinger)' },
+];
+
+export const logMissingConfig = (logger: ApiLogger) => {
+    for (const { name, value, impact } of requiredSettings) {
+        if (value) continue;
+        logger.error(`Missing environment variable ${name}; affects ${impact}`, {
+            action: 'CONFIG_CHECK',
+            error: new Error(`${name} is not set`),
+        });
     }
 };

@@ -9,7 +9,9 @@ export interface CreateArcaBillingResponseParams {
 }
 
 export interface QueryArcaBillingResponseParams {
+    success: boolean;
     amount: number;
+    message?: string;
 }
 
 export interface ArcaUser {

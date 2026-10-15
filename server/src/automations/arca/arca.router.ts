@@ -1,85 +1,118 @@
-import {Router} from 'express';
-import {UserRequest, validateBody} from '@consus/node-core';
+import {Response, Router} from 'express';
+import {LoggedRequest, Result, UserRequest, validateBody} from '@consus/node-core';
 import {arcaBillingSchema} from "./arca.validations";
 import {createArcaBilling, queryArcaBilling} from "./arca.actions";
 import {validateAuthOrApiKey} from "../../auth/auth.middleware";
 import { findAutomationParams } from "../../automationsInfo/automationsInfo.service";
-import { findAutomationCredentialById, findAutomationCredentials } from "../../automationCredentials/automationCredentials.service";
-import { decryptSecretFields } from "../../core/secretFields";
 import { recordAutomationRun } from "../../automationRuns/automationRuns.service";
-import { ArcaUser } from './arca.interfaces';
+import { ConsusAutomationApiError } from "../../core/consusAutomationApi.error";
+import { logger } from "../../core/logger";
+import { ARCA_AUTOMATION, resolveArcaUser } from './arca.service';
 
-// Credentials are stored with password fields encrypted; decrypt them here,
-// at the point where the server actually uses them to log into ARCA.
-const resolveArcaUser = async (userId: string, credentialId?: string): Promise<ArcaUser | null> => {
-    if (credentialId) {
-        const doc = await findAutomationCredentialById(credentialId, userId);
-        if (!doc?.credentials) return null;
-        const credentials = await decryptSecretFields(doc.credentials, doc.automation, doc.type, 'credentials');
-        return (credentials?.user as ArcaUser) ?? null;
-    }
-    const credentials = await findAutomationCredentials(userId, 'arca', 'billing');
-    if (!credentials) return null;
-    const decrypted = await decryptSecretFields(credentials, 'arca', 'billing', 'credentials');
-    return (decrypted?.user as ArcaUser) ?? null;
+type ArcaRequest = UserRequest & LoggedRequest;
+
+// A precondition failed (credentials missing, undecryptable, malformed...):
+// record the run, log it and answer with the specific status and message.
+// Anything else is unexpected and goes on to the error middleware.
+const handlePreconditionError = async (
+    error: unknown,
+    req: ArcaRequest,
+    res: Response,
+    type: string,
+    params?: Record<string, any>,
+) => {
+    if (!(error instanceof ConsusAutomationApiError)) throw error;
+    logger.error(`ARCA ${type} precondition failed: ${error.friendlyMessage}`, {
+        req,
+        error,
+        params: { status: error.status },
+    });
+    await recordAutomationRun({
+        userId: req.user._id,
+        automation: ARCA_AUTOMATION,
+        type,
+        status: 'error',
+        message: error.friendlyMessage,
+        params,
+    });
+    return res.status(error.status).json({
+        success: false,
+        message: error.friendlyMessage,
+        logId: req.logId,
+    });
 };
 
 export const arcaRouter = Router();
 
 arcaRouter.use(validateAuthOrApiKey);
 
-arcaRouter.post('/billing', validateBody(arcaBillingSchema), async (req: UserRequest, res) => {
+arcaRouter.post('/billing', validateBody(arcaBillingSchema), async (req: ArcaRequest, res) => {
+    const type = 'add_billing';
     const { credentialId, ...params } = req.body;
-    const user = await resolveArcaUser(req.user._id, credentialId);
-    if (!user) {
-        await recordAutomationRun({
-            userId: req.user._id,
-            automation: 'arca',
-            type: 'add_billing',
-            status: 'error',
-            message: 'Arca credentials not found',
-            params,
-        });
-        return res.status(400).json({ success: false, message: 'Arca credentials not found' });
+    logger.info('ARCA billing requested', {
+        req,
+        result: Result.IN_PROGRESS,
+        params: { amount: params.amount, submit: params.submit, credentialId },
+    });
+
+    let user;
+    let mergedParams = params;
+    try {
+        user = await resolveArcaUser(req.user._id, credentialId);
+        const automationParams = await findAutomationParams(req.user._id, ARCA_AUTOMATION, type);
+        mergedParams = { ...automationParams, ...params };
+    } catch (error) {
+        return handlePreconditionError(error, req, res, type, params);
     }
-    const automationParams = await findAutomationParams(req.user._id, 'arca', 'add_billing');
-    const mergedParams = { ...automationParams, ...params };
+
     const start = Date.now();
     const result = await createArcaBilling(mergedParams, user);
+    const durationMs = Date.now() - start;
     await recordAutomationRun({
         userId: req.user._id,
-        automation: 'arca',
-        type: 'add_billing',
+        automation: ARCA_AUTOMATION,
+        type,
         status: result.success ? 'success' : 'error',
         message: result.message,
         params: mergedParams,
-        durationMs: Date.now() - start,
+        durationMs,
     });
-    res.json(result);
+    logger.info(`ARCA billing ${result.success ? 'finished' : 'failed'}`, {
+        req,
+        result: result.success ? Result.SUCCESS : Result.FAIL,
+        params: { durationMs, message: result.message },
+    });
+    res.json({ ...result, logId: req.logId });
 });
 
-arcaRouter.get('/billing', async (req: UserRequest, res) => {
+arcaRouter.get('/billing', async (req: ArcaRequest, res) => {
+    const type = 'query_billing';
     const credentialId = req.query.credentialId as string | undefined;
-    const user = await resolveArcaUser(req.user._id, credentialId);
-    if (!user) {
-        await recordAutomationRun({
-            userId: req.user._id,
-            automation: 'arca',
-            type: 'query_billing',
-            status: 'error',
-            message: 'Arca credentials not found',
-        });
-        return res.status(400).json({ success: false, message: 'Arca credentials not found' });
+    logger.info('ARCA billing query requested', { req, result: Result.IN_PROGRESS, params: { credentialId } });
+
+    let user;
+    try {
+        user = await resolveArcaUser(req.user._id, credentialId);
+    } catch (error) {
+        return handlePreconditionError(error, req, res, type);
     }
+
     const start = Date.now();
     const result = await queryArcaBilling(user);
+    const durationMs = Date.now() - start;
     await recordAutomationRun({
         userId: req.user._id,
-        automation: 'arca',
-        type: 'query_billing',
-        status: 'success',
+        automation: ARCA_AUTOMATION,
+        type,
+        status: result.success ? 'success' : 'error',
+        message: result.message,
         result: { amount: result.amount },
-        durationMs: Date.now() - start,
+        durationMs,
     });
-    res.json(result);
+    logger.info(`ARCA billing query ${result.success ? 'finished' : 'failed'}`, {
+        req,
+        result: result.success ? Result.SUCCESS : Result.FAIL,
+        params: { durationMs, amount: result.amount, message: result.message },
+    });
+    res.json({ ...result, logId: req.logId });
 });
