@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Breadcrumb, Container, Loader } from '@consus/react-ui';
+import { Card, PageContainer } from '@consus/react-ui';
 import { AutomationCredentialForm } from '../components/AutomationCredentialForm';
 import { useAutomationCredential, useSaveAutomationCredential } from '../automationCredentials.hooks';
 import { AutomationCredentialPayload } from '../automationCredentials.interface';
@@ -8,6 +8,8 @@ import { AUTOMATION_OPTIONS, CREDENTIAL_TYPE_OPTIONS } from '../../automationsIn
 import { useFormBuilderByAutomationType } from '../../formBuilders/formBuilders.hooks';
 import { objectToFieldValues } from '../../formBuilders/formBuilders.mapper';
 import { NotifierService } from '../../shared/notifier.service';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { FormSkeleton } from '../../shared/components/FormSkeleton';
 
 export const AutomationCredentialFormPage = () => {
     const { id } = useParams<{ id?: string }>();
@@ -24,9 +26,9 @@ export const AutomationCredentialFormPage = () => {
 
     if (isEdit && (loading || fbLoading)) {
         return (
-            <Container>
-                <Loader />
-            </Container>
+            <PageContainer>
+                <FormSkeleton />
+            </PageContainer>
         );
     }
 
@@ -50,15 +52,22 @@ export const AutomationCredentialFormPage = () => {
     };
 
     return (
-        <Container>
-            <Breadcrumb items={[{ label: 'Home', link: '/' }, { label: 'Credenciales', link: '/automation-credentials' }]} title={isEdit ? 'Edit Credentials' : 'New Credentials'} />
-            <AutomationCredentialForm
-                initialValues={initialValues}
-                onSubmit={onSubmit}
-                saving={saving}
-                submitLabel={isEdit ? 'Save changes' : 'Create'}
-                isEdit={isEdit}
+        <PageContainer rhythm="none">
+            <PageHeader
+                title={isEdit ? 'Edit Credentials' : 'New Credentials'}
+                back={{ to: '/automation-credentials', label: 'Credenciales' }}
             />
-        </Container>
+            <div className="pt-lg pb-x1">
+                <Card className="w-full max-w-[720px] mx-auto">
+                    <AutomationCredentialForm
+                        initialValues={initialValues}
+                        onSubmit={onSubmit}
+                        saving={saving}
+                        submitLabel={isEdit ? 'Save changes' : 'Create'}
+                        isEdit={isEdit}
+                    />
+                </Card>
+            </div>
+        </PageContainer>
     );
 };

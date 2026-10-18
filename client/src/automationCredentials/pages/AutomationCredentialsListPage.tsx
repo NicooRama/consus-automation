@@ -1,6 +1,8 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Breadcrumb, Container, EntityListCard, FlexContainer, List, Loader, PlusButton, Text } from '@consus/react-ui';
+import { Link, useNavigate } from 'react-router-dom';
+import { AutoGrid, Badge, Button, Card, CardSection, EmptyState, Heading, PageContainer } from '@consus/react-ui';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useAutomationCredentials, useRemoveAutomationCredential } from '../automationCredentials.hooks';
 import { AutomationCredential } from '../automationCredentials.interface';
 import { automationLabel, credentialTypeLabel } from '../../automationsInfo/automationsInfo.interface';
@@ -8,6 +10,9 @@ import { useFormBuilders } from '../../formBuilders/formBuilders.hooks';
 import { findFormBuilder } from '../../formBuilders/formBuilders.mapper';
 import { FieldValueText } from '../../formBuilders/components/FieldValueText';
 import { NotifierService } from '../../shared/notifier.service';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { CardsSkeleton } from '../../shared/components/CardsSkeleton';
+import { RemoveButton } from '../../shared/components/RemoveButton';
 
 export const AutomationCredentialsListPage = () => {
     const navigate = useNavigate();
@@ -25,48 +30,70 @@ export const AutomationCredentialsListPage = () => {
         }
     };
 
+    const goToNew = () => navigate('/automation-credentials/new');
+
     return (
-        <Container>
-            <FlexContainer direction="column">
-                <Breadcrumb items={[{ label: 'Home', link: '/' }]} title="Credenciales" />
+        <PageContainer rhythm="none">
+            <PageHeader
+                title="Credenciales"
+                subtitle={loading ? undefined : `${items.length} guardada${items.length === 1 ? '' : 's'}`}
+                action={
+                    <Button intent="brand" size="sm" iconStart={<FontAwesomeIcon icon={faPlus} />} onClick={goToNew}>
+                        Crear credenciales
+                    </Button>
+                }
+            />
+
+            <div className="pt-lg pb-x1">
                 {loading || fbLoading ? (
-                    <Loader />
+                    <CardsSkeleton />
+                ) : items.length === 0 ? (
+                    <EmptyState
+                        title="No hay credenciales configuradas"
+                        description="Las automatizaciones que inician sesión en un servicio las necesitan."
+                        action={<Button intent="brand" onClick={goToNew}>Crear credenciales</Button>}
+                    />
                 ) : (
-                    <List
-                        items={items}
-                        emptyMessage="No hay credenciales configuradas"
-                        render={(item: AutomationCredential) => {
+                    <AutoGrid minItemWidth={320}>
+                        {items.map((item) => {
                             const fb = findFormBuilder(formBuilders, item.automation, item.type, 'credentials');
                             const credentialFields = fb?.fields ?? [];
+                            const editPath = `/automation-credentials/${item._id}/edit`;
                             return (
-                                <EntityListCard
-                                    confirmationRemoveMessage="¿Seguro que deseas eliminar estas credenciales?"
-                                    onClickRemove={() => onRemove(item)}
-                                >
-                                    <FlexContainer
-                                        direction="column"
-                                        gap="xxs"
-                                        grow={1}
-                                        onClick={() => navigate(`/automation-credentials/${item._id}/edit`)}
-                                    >
-                                        <Text size="md" weight="bold">
-                                            {item.name} — {automationLabel(item.automation)} / {credentialTypeLabel(item.type)}
-                                        </Text>
-                                        <div style={{ margin: '4px 0 0' }}>
-                                            {credentialFields.map((field) => (
-                                                <FieldValueText key={field.key} field={field} source={item.credentials} />
-                                            ))}
+                                <Card key={item._id} as="article" padding="none" clip interactive className="h-full">
+                                    <CardSection className="flex flex-col gap-sm">
+                                        <Heading level={2} size="md">
+                                            <Link to={editPath} className="text-inherit no-underline hover:underline">
+                                                {item.name}
+                                            </Link>
+                                        </Heading>
+                                        <div className="flex flex-wrap gap-xs">
+                                            <Badge intent="brand" size="sm">{automationLabel(item.automation)}</Badge>
+                                            <Badge intent="neutral" size="sm">{credentialTypeLabel(item.type)}</Badge>
                                         </div>
-                                    </FlexContainer>
-                                </EntityListCard>
+                                        {credentialFields.length > 0 && (
+                                            <div className="flex flex-col gap-xs">
+                                                {credentialFields.map((field) => (
+                                                    <FieldValueText key={field.key} field={field} source={item.credentials} />
+                                                ))}
+                                            </div>
+                                        )}
+                                    </CardSection>
+                                    <CardSection divider="top" pushToEnd spread>
+                                        <RemoveButton
+                                            message="¿Seguro que deseas eliminar estas credenciales?"
+                                            onRemove={() => onRemove(item)}
+                                        />
+                                        <Button variant="ghost" intent="neutral" size="sm" onClick={() => navigate(editPath)}>
+                                            Editar
+                                        </Button>
+                                    </CardSection>
+                                </Card>
                             );
-                        }}
-                    />
+                        })}
+                    </AutoGrid>
                 )}
-                <FlexContainer justify="flex-end" style={{ width: '100%' }}>
-                    <PlusButton onClick={() => navigate('/automation-credentials/new')}>Crear credenciales</PlusButton>
-                </FlexContainer>
-            </FlexContainer>
-        </Container>
+            </div>
+        </PageContainer>
     );
 };

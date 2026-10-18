@@ -1,7 +1,7 @@
 import React, { useRef, useEffect } from 'react';
 import { Formik, Form, useFormikContext } from 'formik';
 import { FormSelect, FormInput, FormTextArea, FormCheckbox, SubmitButton, FormContainer } from '@consus/react-forms';
-import { Button, FlexContainer, Loader, Text } from '@consus/react-ui';
+import { Alert, Button, Loader } from '@consus/react-ui';
 import { useNavigate } from 'react-router-dom';
 import {
     AUTOMATION_OPTIONS,
@@ -76,11 +76,11 @@ const CredentialSelector = () => {
 
     if (matching.length === 0) {
         return (
-            <FlexContainer direction="row" align="center" gap="sm"
-                style={{ padding: '8px 12px', background: '#fff3e0', borderRadius: 6 }}>
-                <Text size="sm" style={{ flex: 1 }}>No credentials found for this automation/type.</Text>
-                <Button onClick={() => navigate('/automation-credentials/new')}>Create</Button>
-            </FlexContainer>
+            <Alert
+                intent="warning"
+                title="No credentials found for this automation/type."
+                actions={<Button size="sm" intent="brand" onClick={() => navigate('/automation-credentials/new')}>Create</Button>}
+            />
         );
     }
 
@@ -235,7 +235,9 @@ export const AutomationInfoForm = ({
                     />
                     <CredentialSelector />
                     <ParamFields fieldsRef={fieldsRef} />
-                    <SubmitButton disabled={saving}>{submitLabel}</SubmitButton>
+                    <div className="flex justify-end">
+                        <SubmitButton intent="brand" disabled={saving}>{submitLabel}</SubmitButton>
+                    </div>
                 </FormContainer>
             </Form>
         </Formik>

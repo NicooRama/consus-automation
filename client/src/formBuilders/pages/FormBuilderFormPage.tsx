@@ -1,10 +1,12 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Breadcrumb, Container, Loader } from '@consus/react-ui';
+import { PageContainer } from '@consus/react-ui';
 import { FormBuilderForm, formBuilderToFormValues } from '../components/FormBuilderForm';
 import { useFormBuilder, useSaveFormBuilder } from '../formBuilders.hooks';
 import { FormBuilderPayload } from '../formBuilders.interface';
 import { NotifierService } from '../../shared/notifier.service';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { FormSkeleton } from '../../shared/components/FormSkeleton';
 
 export const FormBuilderFormPage = () => {
     const { id } = useParams<{ id?: string }>();
@@ -16,9 +18,9 @@ export const FormBuilderFormPage = () => {
 
     if (isEdit && loading) {
         return (
-            <Container>
-                <Loader />
-            </Container>
+            <PageContainer>
+                <FormSkeleton />
+            </PageContainer>
         );
     }
 
@@ -34,15 +36,22 @@ export const FormBuilderFormPage = () => {
         }
     };
 
+    // Sin Card alrededor: el formulario ya arma una grilla de tarjetas (una por campo)
+    // y anidarlas en otra superficie las aplana.
     return (
-        <Container>
-            <Breadcrumb items={[{ label: 'Home', link: '/' }, { label: 'Form Builders', link: '/form-builders' }]} title={isEdit ? 'Edit Form Builder' : 'New Form Builder'} />
-            <FormBuilderForm
-                initialValues={initialValues}
-                onSubmit={onSubmit}
-                saving={saving}
-                submitLabel={isEdit ? 'Save changes' : 'Create'}
+        <PageContainer rhythm="none">
+            <PageHeader
+                title={isEdit ? 'Edit Form Builder' : 'New Form Builder'}
+                back={{ to: '/form-builders', label: 'Form Builders' }}
             />
-        </Container>
+            <div className="pt-lg pb-x1">
+                <FormBuilderForm
+                    initialValues={initialValues}
+                    onSubmit={onSubmit}
+                    saving={saving}
+                    submitLabel={isEdit ? 'Save changes' : 'Create'}
+                />
+            </div>
+        </PageContainer>
     );
 };

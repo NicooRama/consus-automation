@@ -1,34 +1,6 @@
 import React from 'react';
-import styled from 'styled-components';
-import { FormFrame, Text } from '@consus/react-ui';
+import { FormFrame, Heading, PageContainer, Text } from '@consus/react-ui';
 import type { IconInterface } from '@consus/react-ui';
-
-const Wrapper = styled.div`
-    display: flex;
-    justify-content: center;
-    padding: ${({ theme }) => theme.spacing.lg}px ${({ theme }) => theme.spacing.sm}px;
-
-    > * {
-        width: 100%;
-        max-width: 420px;
-    }
-
-    .form-title {
-        text-align: center;
-    }
-
-    .form-error {
-        text-align: center;
-    }
-
-    .form-alt {
-        text-align: center;
-
-        a {
-            color: ${({ theme }) => theme.colors.primary.normal};
-        }
-    }
-`;
 
 export interface AuthenticationFormFrameProps {
     icon: IconInterface;
@@ -41,18 +13,23 @@ export interface AuthenticationFormFrameProps {
 
 /** Shared chrome for the sign-in and sign-up forms. */
 export const AuthenticationFormFrame = ({ icon, title, error, children, footer }: AuthenticationFormFrameProps) => (
-    <Wrapper>
-        <FormFrame icon={icon}>
-            <Text size="lg" weight="semiBold" className="form-title">
+    <PageContainer className="flex flex-1 items-center justify-center py-x1">
+        <FormFrame icon={icon} className="w-full max-w-[420px] gap-md">
+            <Heading level={1} size="lg" align="center">
                 {title}
-            </Text>
-            {children}
+            </Heading>
+            {/* FormFrame centra el texto (por el icono y el título): los labels van a la izquierda. */}
+            <div className="text-left">{children}</div>
             {error ? (
-                <Text color="error.normal" className="form-error">
+                <Text intent="danger" align="center" role="alert">
                     {error}
                 </Text>
             ) : null}
-            {footer ? <div className="form-alt">{footer}</div> : null}
+            {footer ? (
+                <Text size="sm" align="center" className="[&_a]:font-semibold [&_a]:text-brand-fg">
+                    {footer}
+                </Text>
+            ) : null}
         </FormFrame>
-    </Wrapper>
+    </PageContainer>
 );

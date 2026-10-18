@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Button, Checkbox, FlexContainer, Input, Loader, Select, Text } from '@consus/react-ui';
+import { Button, Checkbox, Field, Input, Modal, Select, Text } from '@consus/react-ui';
 import { FormBuilderField, FieldOption } from '../../formBuilders/formBuilders.interface';
 
 interface RunAutomationModalProps {
@@ -9,28 +9,6 @@ interface RunAutomationModalProps {
     onRun: (params: Record<string, string>) => Promise<void>;
     onClose: () => void;
 }
-
-const overlayStyle: React.CSSProperties = {
-    position: 'fixed',
-    top: 0,
-    left: 0,
-    right: 0,
-    bottom: 0,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    zIndex: 1000,
-};
-
-const modalStyle: React.CSSProperties = {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    padding: 24,
-    minWidth: 400,
-    maxWidth: 500,
-    boxShadow: '0 4px 24px rgba(0, 0, 0, 0.2)',
-};
 
 export const RunAutomationModal = ({
     title,
@@ -53,7 +31,8 @@ export const RunAutomationModal = ({
         setValues((prev) => ({ ...prev, [key]: value }));
     };
 
-    const handleSubmit = async () => {
+    const handleSubmit = async (event?: React.FormEvent) => {
+        event?.preventDefault();
         for (const field of fields) {
             if (field.required && !values[field.key]) {
                 setError(`${field.label} is required`);
@@ -71,52 +50,62 @@ export const RunAutomationModal = ({
         }
     };
 
-    return (
-        <div style={overlayStyle} onClick={onClose}>
-            <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
-                <FlexContainer direction="column" gap="sm">
-                    <Text size="md" weight="bold">{title}</Text>
+    // Mientras corre no se cierra: perderíamos el resultado (o el error) de la ejecución.
+    const close = () => {
+        if (!running) onClose();
+    };
 
-                    {fields.map((field) => (
-                        <FlexContainer key={field.key} direction="column" gap="xxs">
-                            <Text size="xs" color="fade">{field.label}</Text>
-                            {field.inputType === 'options' && field.options ? (
+    return (
+        <Modal
+            open
+            onClose={close}
+            title={title}
+            closeOnBackdrop={!running}
+            footer={
+                <>
+                    <Button variant="ghost" intent="neutral" onClick={close} disabled={running}>Cancel</Button>
+                    <Button intent="brand" type="submit" form="run-automation-form" loading={running}>Run</Button>
+                </>
+            }
+        >
+            <form id="run-automation-form" className="flex flex-col gap-md" onSubmit={handleSubmit}>
+                {fields.map((field) =>
+                    field.inputType === 'options' && field.options ? (
+                        <Field key={field.key} label={field.label} required={field.required}>
+                            {(control) => (
                                 <Select
-                                    items={field.options}
-                                    selected={field.options.find((o) => o.value === values[field.key]) ?? null}
+                                    {...control}
+                                    items={field.options!}
+                                    selected={field.options!.find((o) => o.value === values[field.key]) ?? null}
                                     placeholder={field.placeholder}
                                     onChange={(option: FieldOption) => handleChange(field.key, option.value)}
                                     render={(option: FieldOption) => option?.label}
                                 />
-                            ) : field.inputType === 'boolean' ? (
-                                <Checkbox
-                                    checked={values[field.key] === 'true'}
-                                    onChange={(checked) => handleChange(field.key, String(checked))}
-                                >
-                                    {field.label}
-                                </Checkbox>
-                            ) : (
-                                <Input
-                                    type={field.inputType === 'number' ? 'text' : (field.inputType as 'text' | 'email' | 'password')}
-                                    placeholder={field.placeholder}
-                                    value={values[field.key] ?? ''}
-                                    onTextChange={(val) => handleChange(field.key, val)}
-                                    size='sm'
-                                />
                             )}
-                        </FlexContainer>
-                    ))}
+                        </Field>
+                    ) : field.inputType === 'boolean' ? (
+                        <Checkbox
+                            key={field.key}
+                            checked={values[field.key] === 'true'}
+                            onChange={(checked) => handleChange(field.key, String(checked))}
+                        >
+                            {field.label}
+                        </Checkbox>
+                    ) : (
+                        <Input
+                            key={field.key}
+                            label={field.label}
+                            required={field.required}
+                            type={field.inputType === 'number' ? 'text' : (field.inputType as 'text' | 'email' | 'password')}
+                            placeholder={field.placeholder}
+                            value={values[field.key] ?? ''}
+                            onTextChange={(val) => handleChange(field.key, val)}
+                        />
+                    )
+                )}
 
-                    {error && <Text size="sm" style={{ color: 'red' }}>{error}</Text>}
-
-                    <FlexContainer direction="row" justify="flex-end" gap="sm">
-                        <Button onClick={onClose} disabled={running}>Cancel</Button>
-                        <Button onClick={handleSubmit} disabled={running}>
-                            {running ? <Loader /> : 'Run'}
-                        </Button>
-                    </FlexContainer>
-                </FlexContainer>
-            </div>
-        </div>
+                {error && <Text size="sm" intent="danger" role="alert">{error}</Text>}
+            </form>
+        </Modal>
     );
 };

@@ -1,10 +1,15 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Breadcrumb, Container, EntityListCard, FlexContainer, List, Loader, PlusButton, Text } from '@consus/react-ui';
+import { Link, useNavigate } from 'react-router-dom';
+import { AutoGrid, Badge, Button, Card, CardSection, EmptyState, Heading, Overline, PageContainer, Text } from '@consus/react-ui';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useFormBuilders, useRemoveFormBuilder } from '../formBuilders.hooks';
 import { FormBuilder } from '../formBuilders.interface';
 import { automationLabel, formBuilderTypeLabel } from '../../automationsInfo/automationsInfo.interface';
 import { NotifierService } from '../../shared/notifier.service';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { CardsSkeleton } from '../../shared/components/CardsSkeleton';
+import { RemoveButton } from '../../shared/components/RemoveButton';
 
 export const FormBuildersListPage = () => {
     const navigate = useNavigate();
@@ -21,46 +26,69 @@ export const FormBuildersListPage = () => {
         }
     };
 
+    const goToNew = () => navigate('/form-builders/new');
+
     return (
-        <Container>
-            <FlexContainer direction='column'>
-                <Breadcrumb items={[{ label: 'Home', link: '/' }]} title="Form Builders" />
+        <PageContainer rhythm="none">
+            <PageHeader
+                title="Form Builders"
+                subtitle={loading ? undefined : `${items.length} configured`}
+                action={
+                    <Button intent="brand" size="sm" iconStart={<FontAwesomeIcon icon={faPlus} />} onClick={goToNew}>
+                        Crear form builder
+                    </Button>
+                }
+            />
+
+            <div className="pt-lg pb-x1">
                 {loading ? (
-                    <Loader />
-                ) : (
-                    <List
-                        items={items}
-                        emptyMessage="No form builders configured"
-                        render={(item: FormBuilder) => (
-                            <EntityListCard
-                                confirmationRemoveMessage="Delete this form builder?"
-                                onClickRemove={() => onRemove(item)}
-                            >
-                                <FlexContainer
-                                    direction='column'
-                                    gap='xxs'
-                                    onClick={() => navigate(`/form-builders/${item._id}/edit`)}
-                                >
-                                    <Text size='md' weight='bold'>
-                                        {automationLabel(item.automation)} — {formBuilderTypeLabel(item.type)} ({item.category ?? 'params'})
-                                    </Text>
-                                    <div style={{ margin: '4px 0 0' }}>
-                                        {item.fields.map((field) => (
-                                            <FlexContainer key={field.key} direction='row' align='baseline' style={{ margin: '2px 0' }}>
-                                                <Text color='fade' style={{ textTransform: 'uppercase' }} size='xxs'>{field.label}</Text>
-                                                <Text size='sm' color='fade'>({field.inputType}{field.required ? ', required' : ''})</Text>
-                                            </FlexContainer>
-                                        ))}
-                                    </div>
-                                </FlexContainer>
-                            </EntityListCard>
-                        )}
+                    <CardsSkeleton />
+                ) : items.length === 0 ? (
+                    <EmptyState
+                        title="No form builders configured"
+                        action={<Button intent="brand" onClick={goToNew}>Crear form builder</Button>}
                     />
+                ) : (
+                    <AutoGrid minItemWidth={320}>
+                        {items.map((item) => {
+                            const editPath = `/form-builders/${item._id}/edit`;
+                            return (
+                                <Card key={item._id} as="article" padding="none" clip interactive className="h-full">
+                                    <CardSection className="flex flex-col gap-sm">
+                                        <Heading level={2} size="md">
+                                            <Link to={editPath} className="text-inherit no-underline hover:underline">
+                                                {automationLabel(item.automation)} — {formBuilderTypeLabel(item.type)}
+                                            </Link>
+                                        </Heading>
+                                        <div className="flex flex-wrap gap-xs">
+                                            <Badge intent="neutral" size="sm">{item.category ?? 'params'}</Badge>
+                                        </div>
+                                        <div className="flex flex-col gap-xs">
+                                            {item.fields.map((field) => (
+                                                <div key={field.key} className="flex items-baseline gap-sm">
+                                                    <Overline tag="span" color="muted">{field.label}</Overline>
+                                                    <Text tag="span" size="sm" color="muted">
+                                                        ({field.inputType}{field.required ? ', required' : ''})
+                                                    </Text>
+                                                </div>
+                                            ))}
+                                        </div>
+                                    </CardSection>
+                                    <CardSection divider="top" pushToEnd spread>
+                                        <RemoveButton
+                                            message="Delete this form builder?"
+                                            onRemove={() => onRemove(item)}
+                                        />
+                                        <Button variant="ghost" intent="neutral" size="sm" onClick={() => navigate(editPath)}>
+                                            Editar
+                                        </Button>
+                                    </CardSection>
+                                </Card>
+                            );
+                        })}
+                    </AutoGrid>
                 )}
-                <FlexContainer justify='flex-end' style={{ width: '100%' }}>
-                    <PlusButton onClick={() => navigate('/form-builders/new')}>Crear form builder</PlusButton>
-                </FlexContainer>
-            </FlexContainer>
-        </Container>
+            </div>
+        </PageContainer>
     );
 };

@@ -51,7 +51,7 @@ export const SignUpForm = ({ onSubmit, error }: SignUpFormProps) => (
                         autoComplete="new-password"
                         maxLength={64}
                     />
-                    <SubmitButton>{messages.submit}</SubmitButton>
+                    <SubmitButton intent="brand" fullWidth>{messages.submit}</SubmitButton>
                 </FormContainer>
             </Form>
         </AuthenticationFormFrame>

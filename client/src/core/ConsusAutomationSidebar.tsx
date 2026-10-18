@@ -1,13 +1,13 @@
-import {useEffect} from 'react';
-import {icons, Sidebar, useActiveSidebarButton} from '@consus/react-ui';
-import {useLocation} from 'react-router-dom';
+import React, {useEffect, useMemo} from 'react';
+import {AppSidebar, fontAwesomeToIcon, SidebarNavSection, useActiveSidebarButton} from '@consus/react-ui';
+import {faClockRotateLeft, faKey, faRobot, faTableList} from '@fortawesome/free-solid-svg-icons';
 import {useFetchRoles, useIsAdmin} from "../authentication/role/role.hooks";
-import {useIsAuthenticationLoading, useLoggedIn} from "../authentication/authentication.hooks";
+import {useIsAuthenticationLoading, useLoggedIn, useUserData} from "../authentication/authentication.hooks";
 
-export const ConsusAutomationSidebar = () => {
-    const {pathname} = useLocation();
+export const ConsusAutomationSidebar = ({children}: React.PropsWithChildren) => {
     const [isAdmin] = useIsAdmin();
     const fetchRoles = useFetchRoles();
+    const user = useUserData();
 
     const isLoggedIn = useLoggedIn();
     const isAuthenticationLoading = useIsAuthenticationLoading();
@@ -20,94 +20,61 @@ export const ConsusAutomationSidebar = () => {
         }
     }, [isLoggedIn, fetchRoles]);
 
-    const sections: any[] = [
+    // AppSidebar no filtra por sesión (el `mustLogged` de v4 ya no existe): sin
+    // sesión el menú queda vacío y solo se ve el acceso a "Ingresar".
+    const sections: SidebarNavSection[] = useMemo(() => isLoggedIn ? [
         {
+            id: 'automations',
             title: 'Automatizaciones',
-            buttons: [
+            items: [
                 {
                     id: 'automationsInfo',
                     to: '/automations-info',
                     label: 'Automatizaciones',
-                    icon: icons.unorderedList,
-                    mustLogged: true,
-                    type: 'link',
+                    icon: fontAwesomeToIcon(faRobot),
                 },
                 {
                     id: 'automationCredentials',
                     to: '/automation-credentials',
                     label: 'Credenciales',
-                    icon: icons.check,
-                    mustLogged: true,
-                    type: 'link',
+                    icon: fontAwesomeToIcon(faKey),
                 },
                 {
                     id: 'automationRuns',
                     to: '/automation-runs',
                     label: 'Historial',
-                    icon: icons.unorderedList,
-                    mustLogged: true,
-                    type: 'link',
+                    icon: fontAwesomeToIcon(faClockRotateLeft),
                 },
             ],
         },
-    ];
-
-    if (isAdmin) {
-        sections.push({
+        ...(isAdmin ? [{
+            id: 'configuration',
             title: 'Configuration',
-            buttons: [
+            items: [
                 {
                     id: 'formBuilders',
                     to: '/form-builders',
                     label: 'Form Builders',
-                    icon: icons.unorderedList,
-                    mustLogged: true,
-                    type: 'link',
+                    icon: fontAwesomeToIcon(faTableList),
                 },
             ],
-        });
-    }
+        }] : []),
+    ] : [], [isLoggedIn, isAdmin]);
 
-    const topButtons: any[] = isLoggedIn ? [
-        {
-            id: 'profile',
-            label: 'Perfil',
-            to: '/perfil',
-            icon: icons.user,
-            type: 'link',
-        },
-        {
-            id: 'logout',
-            label: 'Salir',
-            to: '/salir',
-            icon: icons.logout,
-            type: 'link',
-        },
-    ] : [
-        {
-            id: 'signIn',
-            label: 'Acceder',
-            to: '/ingresar',
-            icon: icons.user,
-            type: 'link',
-        },
-    ]
+    const active = useActiveSidebarButton(sections.flatMap(section => section.items));
 
-    const buttons = sections.map((section) => section.buttons).reduce((accum, actual) => [...accum, ...actual], []);
-
-    const homeButton = buttons.find(button => button.id === 'home');
-
-    const active = useActiveSidebarButton(buttons);
-
-    const getActive = () => pathname === "/" ? homeButton?.id : active;
+    const account = isLoggedIn && user ? {name: user.username} : undefined;
 
     return (
-        <Sidebar sections={sections}
-                 active={getActive()}
-                 isLoggedIn={isLoggedIn}
-                 loading={isAuthenticationLoading}
-                 data-testid={'sidebar'}
-                 topButtons={topButtons}
-        />
-    )
+        <AppSidebar sections={sections}
+                    active={active}
+                    searchable={false}
+                    brand={{name: 'Consus Automation', to: '/'}}
+                    account={account}
+                    loadingAccount={isAuthenticationLoading}
+                    signInTo={'/ingresar'}
+                    signOutTo={'/salir'}>
+            {children}
+        </AppSidebar>
+    );
 }

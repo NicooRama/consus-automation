@@ -1,6 +1,6 @@
 import React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Breadcrumb, Container, FlexContainer, Loader } from '@consus/react-ui';
+import { Card, PageContainer } from '@consus/react-ui';
 import { AutomationInfoForm } from '../components/AutomationInfoForm';
 import { useAutomationInfo, useSaveAutomationInfo } from '../automationsInfo.hooks';
 import {
@@ -12,6 +12,8 @@ import { useFormBuilderByAutomationType } from '../../formBuilders/formBuilders.
 import { objectToFieldValues } from '../../formBuilders/formBuilders.mapper';
 import { useAutomationCredentials } from '../../automationCredentials/automationCredentials.hooks';
 import { NotifierService } from '../../shared/notifier.service';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { FormSkeleton } from '../../shared/components/FormSkeleton';
 
 export const AutomationInfoFormPage = () => {
     const { id } = useParams<{ id?: string }>();
@@ -28,9 +30,9 @@ export const AutomationInfoFormPage = () => {
 
     if (isEdit && (loading || fbLoading)) {
         return (
-            <Container>
-                <Loader />
-            </Container>
+            <PageContainer>
+                <FormSkeleton />
+            </PageContainer>
         );
     }
 
@@ -57,16 +59,21 @@ export const AutomationInfoFormPage = () => {
     };
 
     return (
-        <Container>
-            <FlexContainer direction='column'>
-                <Breadcrumb items={[{ label: 'Home', link: '/' }, { label: 'Automatizaciones', link: '/automations-info' }]} title={isEdit ? 'Edit Automation' : 'New Automation'} />
-                <AutomationInfoForm
-                    initialValues={initialValues}
-                    onSubmit={onSubmit}
-                    saving={saving}
-                    submitLabel={isEdit ? 'Save changes' : 'Create'}
-                />
-            </FlexContainer>
-        </Container>
+        <PageContainer rhythm="none">
+            <PageHeader
+                title={isEdit ? 'Edit Automation' : 'New Automation'}
+                back={{ to: '/automations-info', label: 'Automatizaciones' }}
+            />
+            <div className="pt-lg pb-x1">
+                <Card className="w-full max-w-[720px] mx-auto">
+                    <AutomationInfoForm
+                        initialValues={initialValues}
+                        onSubmit={onSubmit}
+                        saving={saving}
+                        submitLabel={isEdit ? 'Save changes' : 'Create'}
+                    />
+                </Card>
+            </div>
+        </PageContainer>
     );
 };

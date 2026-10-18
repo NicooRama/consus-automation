@@ -14,7 +14,8 @@ import { AutomationRunHistoryListPage } from './automationRunHistory/pages/Autom
 
 export const Routes = () => {
     return (
-        <main>
+        // flex-1: el contenido ocupa todo el alto que deja el AppSidebar.
+        <main className="flex flex-1 flex-col">
             <RouterRoutes>
                 <Route path="/" element={<Navigate to="/automations-info" replace />} />
                 <Route path="/automations-info" element={<RequireAuth><AutomationsInfoListPage /></RequireAuth>} />

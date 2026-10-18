@@ -1,7 +1,8 @@
-import { Container, ErrorPage as ConsusErrorPage } from '@consus/react-ui';
+import { ErrorPage as ConsusErrorPage, PageContainer } from '@consus/react-ui';
+import { FallbackProps } from 'react-error-boundary';
 import { useNavigate } from 'react-router-dom';
 
-export const ErrorPage = ({ resetErrorBoundary }: any) => {
+export const ErrorPage = ({ resetErrorBoundary }: FallbackProps) => {
     const navigate = useNavigate();
 
     const onActionClick = () => {
@@ -10,8 +11,8 @@ export const ErrorPage = ({ resetErrorBoundary }: any) => {
     };
 
     return (
-        <Container>
+        <PageContainer className="py-xlg">
             <ConsusErrorPage onClick={onActionClick} />
-        </Container>
+        </PageContainer>
     );
 };

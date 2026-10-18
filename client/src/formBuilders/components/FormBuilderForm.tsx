@@ -7,7 +7,10 @@ import {
     FormTextArea,
     SubmitButton,
 } from '@consus/react-forms';
-import { PlusButton, Text } from '@consus/react-ui';
+import { AutoGrid, Button, Card, Heading, IconButton } from '@consus/react-ui';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus, faXmark } from '@fortawesome/free-solid-svg-icons';
+import clsx from 'clsx';
 import { FieldArray, Form, Formik, useFormikContext } from 'formik';
 import {
     AUTOMATION_OPTIONS,
@@ -113,35 +116,6 @@ export const formBuilderToFormValues = (
     })) ?? [],
 });
 
-const dragHandleStyle: React.CSSProperties = {
-    cursor: 'grab',
-    padding: '4px 8px',
-    fontSize: 16,
-    userSelect: 'none',
-    color: '#999',
-};
-
-const cardStyle: React.CSSProperties = {
-    border: '1px solid #ddd',
-    borderRadius: 8,
-    padding: 16,
-    display: 'flex',
-    flexDirection: 'column',
-    gap: 8,
-    background: '#fff',
-    transition: 'box-shadow 0.15s',
-};
-
-const cardDraggingStyle: React.CSSProperties = {
-    ...cardStyle,
-    opacity: 0.4,
-};
-
-const cardOverStyle: React.CSSProperties = {
-    ...cardStyle,
-    boxShadow: '0 0 0 2px #4a90d9',
-};
-
 const FieldCardContent = ({ name, value }: { name: string; value: FieldFormValue }) => {
     const isOptions = value.inputType?.value === 'options';
 
@@ -208,11 +182,22 @@ const DraggableFieldList = () => {
     return (
         <FieldArray name="fields">
             {({ remove, push }) => (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-                    <Text size="md" weight="bold">Fields</Text>
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 12 }}>
+                <section className="flex flex-col gap-md">
+                    <div className="flex flex-wrap items-center justify-between gap-sm">
+                        <Heading level={2} size="md">Fields</Heading>
+                        <Button
+                            variant="outline"
+                            intent="brand"
+                            size="sm"
+                            iconStart={<FontAwesomeIcon icon={faPlus} />}
+                            onClick={() => push(newField())}
+                        >
+                            Add field
+                        </Button>
+                    </div>
+                    <AutoGrid minItemWidth={260}>
                         {values.fields.map((field, index) => (
-                            <div
+                            <Card
                                 key={index}
                                 draggable
                                 onDragStart={() => handleDragStart(index)}
@@ -220,28 +205,29 @@ const DraggableFieldList = () => {
                                 onDragLeave={() => setOverIndex(null)}
                                 onDrop={() => handleDrop(index)}
                                 onDragEnd={handleDragEnd}
-                                style={
-                                    draggingIndex === index
-                                        ? cardDraggingStyle
-                                        : overIndex === index
-                                        ? cardOverStyle
-                                        : cardStyle
-                                }
+                                padding="md"
+                                className={clsx(
+                                    'gap-sm transition-shadow',
+                                    draggingIndex === index && 'opacity-40',
+                                    overIndex === index && draggingIndex !== index && 'ring-2 ring-brand-line',
+                                )}
                             >
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={dragHandleStyle}>&#9776;</span>
-                                    <button
-                                        type="button"
+                                <div className="flex items-center justify-between">
+                                    <span className="cursor-grab px-sm text-md text-fg-subtle select-none" aria-hidden>&#9776;</span>
+                                    <IconButton
+                                        icon={faXmark}
+                                        variant="ghost"
+                                        intent="danger"
+                                        size="sm"
+                                        aria-label={`Remove field ${field.label || index + 1}`}
                                         onClick={() => remove(index)}
-                                        style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#d9534f', fontSize: 18 }}
-                                    >&times;</button>
+                                    />
                                 </div>
                                 <FieldCardContent name={`fields.${index}`} value={field} />
-                            </div>
+                            </Card>
                         ))}
-                    </div>
-                    <PlusButton onClick={() => push(newField())}>Add field</PlusButton>
-                </div>
+                    </AutoGrid>
+                </section>
             )}
         </FieldArray>
     );
@@ -312,7 +298,9 @@ export const FormBuilderForm = ({
                     />
                     <TypeSelect />
                     <DraggableFieldList />
-                    <SubmitButton disabled={saving}>{submitLabel}</SubmitButton>
+                    <div className="flex justify-end">
+                        <SubmitButton intent="brand" disabled={saving}>{submitLabel}</SubmitButton>
+                    </div>
                 </FormContainer>
             </Form>
         </Formik>

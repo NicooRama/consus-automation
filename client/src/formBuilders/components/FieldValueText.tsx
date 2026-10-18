@@ -1,5 +1,5 @@
 import React from 'react';
-import { FlexContainer, Text } from '@consus/react-ui';
+import { Overline, Text } from '@consus/react-ui';
 import { FormBuilderField } from '../formBuilders.interface';
 import { getNestedValue } from '../../shared/objectPath';
 
@@ -17,9 +17,9 @@ export const FieldValueText = ({ field, source }: FieldValueTextProps) => {
     if (raw == null || raw === '') return null;
     const display = field.inputType === 'password' ? maskValue(String(raw)) : String(raw);
     return (
-        <FlexContainer direction="row" align="baseline" style={{ margin: '2px 0' }}>
-            <Text color="fade" style={{ textTransform: 'uppercase' }} size="xxs">{field.label}: </Text>
-            <Text size="sm">{display}</Text>
-        </FlexContainer>
+        <div className="flex min-w-0 items-baseline gap-sm">
+            <Overline tag="span" color="muted" className="flex-none">{field.label}</Overline>
+            <Text tag="span" size="sm" truncate>{display}</Text>
+        </div>
     );
 };

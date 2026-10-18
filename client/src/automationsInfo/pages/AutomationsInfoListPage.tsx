@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Breadcrumb, Container, FlexContainer, List, Loader, PlusButton } from '@consus/react-ui';
+import { AutoGrid, Button, EmptyState, PageContainer } from '@consus/react-ui';
+import { FontAwesomeIcon } from '@fortawesome/react-fontawesome';
+import { faPlus } from '@fortawesome/free-solid-svg-icons';
 import { useAutomationsInfo, useRemoveAutomationInfo } from '../automationsInfo.hooks';
 import { AutomationInfo, automationLabel, typeLabel, getAutomationEndpoint } from '../automationsInfo.interface';
 import { AutomationsInfoService } from '../automationsInfo.service';
@@ -10,6 +12,8 @@ import { RunAutomationModal } from '../components/RunAutomationModal';
 import { AutomationsInfoListCard } from '../components/AutomationsInfoListCard';
 import { getNestedValue, setNestedValue } from '../../shared/objectPath';
 import { NotifierService } from '../../shared/notifier.service';
+import { PageHeader } from '../../shared/components/PageHeader';
+import { CardsSkeleton } from '../../shared/components/CardsSkeleton';
 
 interface RunModalState {
     item: AutomationInfo;
@@ -99,31 +103,44 @@ export const AutomationsInfoListPage = () => {
         setRunModal(null);
     };
 
+    const goToNew = () => navigate('/automations-info/new');
+
     return (
-        <Container>
-            <FlexContainer direction='column'>
-                <Breadcrumb items={[{ label: 'Home', link: '/' }]} title="Automatizaciones" />
+        <PageContainer rhythm="none">
+            <PageHeader
+                title="Automatizaciones"
+                subtitle={loading ? undefined : `${items.length} configurada${items.length === 1 ? '' : 's'}`}
+                action={
+                    <Button intent="brand" size="sm" iconStart={<FontAwesomeIcon icon={faPlus} />} onClick={goToNew}>
+                        Crear automatización
+                    </Button>
+                }
+            />
+
+            <div className="pt-lg pb-x1">
                 {loading || fbLoading ? (
-                <Loader />
-            ) : (
-                <List
-                    items={items}
-                    emptyMessage="No hay automatizaciones configuradas"
-                    render={(item: AutomationInfo) => (
-                        <AutomationsInfoListCard
-                            item={item}
-                            formBuilders={formBuilders}
-                            running={running}
-                            onRemove={onRemove}
-                            onRunClick={onRunClick}
-                        />
-                    )}
-                />
-            )}
-            <FlexContainer justify='flex-end' style={{ width: '100%' }}>
-                <PlusButton onClick={() => navigate('/automations-info/new')}>Crear automatizacion</PlusButton>
-            </FlexContainer>
-            </FlexContainer>
+                    <CardsSkeleton />
+                ) : items.length === 0 ? (
+                    <EmptyState
+                        title="No hay automatizaciones configuradas"
+                        description="Creá la primera para poder ejecutarla desde acá."
+                        action={<Button intent="brand" onClick={goToNew}>Crear automatización</Button>}
+                    />
+                ) : (
+                    <AutoGrid minItemWidth={320}>
+                        {items.map((item) => (
+                            <AutomationsInfoListCard
+                                key={item._id}
+                                item={item}
+                                formBuilders={formBuilders}
+                                running={running}
+                                onRemove={onRemove}
+                                onRunClick={onRunClick}
+                            />
+                        ))}
+                    </AutoGrid>
+                )}
+            </div>
 
             {runModal && (
                 <RunAutomationModal
@@ -141,6 +158,6 @@ export const AutomationsInfoListPage = () => {
                     onClose={() => setRunModal(null)}
                 />
             )}
-        </Container>
+        </PageContainer>
     );
 };

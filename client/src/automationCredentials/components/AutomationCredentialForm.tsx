@@ -151,7 +151,9 @@ export const AutomationCredentialForm = ({
                         render={(option: Option<AutomationCredentialType>) => option?.label}
                     />
                     <CredentialFields fieldsRef={fieldsRef} isEdit={isEdit} />
-                    <SubmitButton disabled={saving}>{submitLabel}</SubmitButton>
+                    <div className="flex justify-end">
+                        <SubmitButton intent="brand" disabled={saving}>{submitLabel}</SubmitButton>
+                    </div>
                 </FormContainer>
             </Form>
         </Formik>
