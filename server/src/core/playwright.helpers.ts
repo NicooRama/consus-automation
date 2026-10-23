@@ -18,7 +18,13 @@ export const createPlaywrightHelper = async (): Promise<PlaywrightHelper> => {
     let context: BrowserContext | undefined;
     let page: Page | undefined = undefined;
 
-    browser = await chromium.launch({ headless: true });
+    try {
+        browser = await chromium.launch({ headless: true });
+    } catch (error) {
+        throw new Error(
+            `Could not launch Chromium (is it installed? run "npx playwright install --with-deps chromium"): ${error.message}`,
+        );
+    }
     context = await browser.newContext();
     page = await context.newPage();
     page.setDefaultTimeout(10000);

@@ -1,3 +1,4 @@
+import './core/asyncErrors';
 import express, { Request, Response } from 'express';
 import compression from "compression";
 import bodyParser from "body-parser";
@@ -8,6 +9,8 @@ import { config } from "./core/config";
 import { logger } from "./core/logger";
 import { logId, Result, createErrorHandlerMiddleware, uncaughtExceptionHandler } from "@consus/node-core";
 import { createConsusAutomationApiErrorHandler } from "./core/error.middleware";
+import { requestLogger } from "./core/requestLogger.middleware";
+import { logMissingConfig } from "./core/config";
 import { healthRouter } from "./health/health.router";
 import {velcRouter} from "./automations/velc/velc.router";
 import {arcaRouter} from "./automations/arca/arca.router";
@@ -31,6 +34,7 @@ app.use(cors({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' 
 app.use(compression());
 app.use(bodyParser.urlencoded({ extended: false }));
 app.use(bodyParser.json({ limit: '50mb' }));
+app.use(apiBaseUrl, requestLogger);
 
 app.use(`${apiBaseUrl}/health`, healthRouter);
 app.use(`${apiBaseUrl}/auth`, authRouter);
@@ -53,6 +57,13 @@ app.get(`**`, (_req: Request, res: Response) => {
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createConsusAutomationApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);
+process.on('unhandledRejection', (reason) => {
+    logger.error('Unhandled promise rejection', {
+        action: 'UNHANDLED_REJECTION',
+        error: reason instanceof Error ? reason : new Error(String(reason)),
+    });
+});
+logMissingConfig(logger);
 
 if (!process.env.VERCEL) {
     app.listen(config.port, () => {

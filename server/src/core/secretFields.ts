@@ -25,7 +25,7 @@ const getKey = (): Buffer => {
     return cachedKey;
 };
 
-const isEncrypted = (value: unknown): value is string =>
+export const isEncrypted = (value: unknown): value is string =>
     typeof value === 'string' && value.startsWith(ENC_PREFIX);
 
 export const encryptValue = (plain: string): string => {
