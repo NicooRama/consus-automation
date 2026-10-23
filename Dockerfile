@@ -16,7 +16,10 @@ ARG BRANCH=master
 RUN git clone --depth 1 --branch $BRANCH https://NicooRama:${GITHUB_TOKEN}@bitbucket.org/NicooRama/consus-automation.git .
 
 # Stage 1: Build client + server
-FROM node:18-alpine AS builder
+# Node 22: el client usa Vite 8 / rolldown, que piden node ^20.19 || >=22.12.
+# Con node 18 `vite build` revienta al cargar el config. El runtime (stage
+# production) sigue en 18 porque solo corre el server compilado.
+FROM node:22-alpine AS builder
 
 RUN apk add --no-cache git python3 make g++
 
