@@ -5,7 +5,7 @@ jest.setTimeout(120_000);
 
 const user: ArcaUser = {
     cuil: '20381760171',
-    password: '46125089Aabcc$',
+    password: '',
 };
 
 describe('createArcaBilling', () => {
