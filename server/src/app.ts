@@ -2,7 +2,7 @@ import './core/asyncErrors';
 import express, { Request, Response } from 'express';
 import compression from "compression";
 import bodyParser from "body-parser";
-import cors from "cors";
+import {apiRateLimit, authRateLimit, bodyParserErrorMiddleware, corsMiddleware, helmetMiddleware} from "./core/security";
 import * as path from "path";
 import { connectToMongo } from "./core/mongo";
 import { config } from "./core/config";
@@ -29,11 +29,19 @@ connectToMongo();
 const baseUrl = '/consus-automation';
 const apiBaseUrl = `${baseUrl}/api`;
 
+/* En producción hay un proxy adelante (nginx, y la red de Docker): se le cree el
+   X-Forwarded-For solo a ese, así el rate limit ve la IP real y no se puede falsear. */
+app.set('trust proxy', 'loopback, uniquelocal');
+
 app.use(logId);
-app.use(cors({ credentials: true, origin: true, exposedHeaders: 'X-Total-Count' }));
+app.use(helmetMiddleware);
+app.use(corsMiddleware);
 app.use(compression());
-app.use(bodyParser.urlencoded({ extended: false }));
-app.use(bodyParser.json({ limit: '50mb' }));
+app.use(bodyParser.urlencoded({extended: false, limit: '1mb'}));
+app.use(bodyParser.json({limit: '5mb'}));
+
+app.use(apiBaseUrl, apiRateLimit);
+app.use([`${apiBaseUrl}/auth/login`, `${apiBaseUrl}/auth/register`], authRateLimit);
 app.use(apiBaseUrl, requestLogger);
 
 app.use(`${apiBaseUrl}/health`, healthRouter);
@@ -54,6 +62,7 @@ app.get(`**`, (_req: Request, res: Response) => {
     res.sendFile(path.join(__dirname, '../../client/build/index.html'));
 });
 
+app.use(bodyParserErrorMiddleware);
 app.use(createErrorHandlerMiddleware(logger));
 app.use(createConsusAutomationApiErrorHandler(logger));
 uncaughtExceptionHandler(logger);

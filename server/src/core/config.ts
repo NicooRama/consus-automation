@@ -17,6 +17,8 @@ export const config = {
     port: process.env.PORT || 5050,
     mongoUri: process.env.MONGO_URI,
     apiKey: process.env.API_KEY,
+    /** Orígenes de otros dominios que pueden llamar a la API (separados por coma). El cliente propio no lo necesita. */
+    corsOrigins: (process.env.CORS_ORIGINS || '').split(',').map(origin => origin.trim()).filter(Boolean),
     jwtSecret: process.env.JWT_SECRET,
     encryptionKey: process.env.ENCRYPTION_KEY,
     hostinger: {
