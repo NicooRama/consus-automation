@@ -10,7 +10,7 @@ services:
     container_name: consus-automation-app
     restart: unless-stopped
     ports:
-      - "9635:8080"
+      - "127.0.0.1:9635:8080"
     env_file:
       - .env.production
     environment:
@@ -40,7 +40,7 @@ services:
     container_name: consus-automation-mcp
     restart: unless-stopped
     ports:
-      - "9638:8081"
+      - "127.0.0.1:9638:8081"
     # Sin env_file a proposito: el MCP no necesita MONGO_URI, JWT_SECRET ni las
     # claves de encriptacion del server. Solo su API key.
     environment:
