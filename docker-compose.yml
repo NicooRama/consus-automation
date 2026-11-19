@@ -11,6 +11,7 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:9635:8080"
+      - "192.168.1.38:9635:8080"   # LAN
     env_file:
       - .env.production
     environment:
@@ -41,6 +42,7 @@ services:
     restart: unless-stopped
     ports:
       - "127.0.0.1:9638:8081"
+      - "192.168.1.38:9638:8081"   # LAN
     # Sin env_file a proposito: el MCP no necesita MONGO_URI, JWT_SECRET ni las
     # claves de encriptacion del server. Solo su API key.
     environment:
