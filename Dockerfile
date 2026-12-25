@@ -13,7 +13,7 @@ WORKDIR /app
 ARG GITHUB_TOKEN
 ARG BRANCH=master
 
-RUN git clone --depth 1 --branch $BRANCH https://NicooRama:${GITHUB_TOKEN}@bitbucket.org/NicooRama/consus-automation.git .
+RUN git clone --depth 1 --branch $BRANCH https://NicooRama:${GITHUB_TOKEN}@github.com/NicooRama/consus-automation.git .
 
 # Stage 1: Build client + server
 # Node 22: el client usa Vite 8 / rolldown, que piden node ^20.19 || >=22.12.
